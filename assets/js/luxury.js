@@ -76,14 +76,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterButtons = document.querySelectorAll('.filter-btn');
   const portfolioCards = document.querySelectorAll('.portfolio-card');
 
+  let showing = new Set(portfolioCards);
   const showCards = (matches) => {
-    let shown = 0;
-    portfolioCards.forEach((card) => {
-      const visible = matches(card);
-      card.style.display = visible ? '' : 'none';
-      if (visible) shown += 1;
-    });
-    return shown;
+    const shown = new Set([...portfolioCards].filter(matches));
+    const apply = () => portfolioCards.forEach((card) => { card.style.display = shown.has(card) ? '' : 'none'; });
+    const same = [...portfolioCards].every((card) => showing.has(card) === shown.has(card));
+    showing = shown;
+    if (!same) (window.glideCards || ((change) => change()))(apply); // motion.js makes them glide
+    return shown.size;
   };
 
   // ----- Search: the round button opens into a field over the filters -----

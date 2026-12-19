@@ -13,12 +13,16 @@ Website for a fibre and resin workshop in Lucknow that makes god statues, weddin
 | `assets/css/theme-light.css` | Light theme colours (dark is the default) |
 | `assets/css/tailwind.css` | Generated Tailwind utilities, don't edit by hand |
 | `assets/css/showcase.css` | Real-size viewer, sketch-to-statue scene, workshop section |
+| `assets/css/motion.css` | Opening screen, pen drawing and layered view |
 | `assets/js/business.js` | **Your details:** phone, address, hours, GST, reviews, workshop photos |
 | `assets/js/luxury.js` | Filters, photo viewer, slider, quote form, 3D model |
 | `assets/js/interactions.js` | Theme switch, saved designs, magnetic and hold buttons |
 | `assets/js/showcase.js` | Real-size viewer, sketch-to-statue scene, shows what is in `business.js` |
+| `assets/js/motion.js` | Animations made with anime.js; the site works without them |
+| `assets/js/anime.umd.min.js` | anime.js 5.1.0 (MIT licence), don't edit by hand |
 | `assets/images/` | Photos in two sizes, share image, app icons |
 | `assets/images/cutouts/` | Designs without their background, for the real-size viewer |
+| `assets/images/making-lines.svg` | The line drawing the pen draws |
 | `tailwind.config.js`, `tailwind.input.css` | Only used to regenerate `tailwind.css` |
 | `vercel.json`, `vercel-build.sh` | Vercel settings and build |
 

@@ -1,0 +1,91 @@
+/* Styles for the anime.js animations in motion.js: opening screen, pen drawing and layered view. */
+
+/* ---------- Opening screen ---------- */
+/* "intro" is set in the page head and removed as soon as the animation takes over */
+.intro :is(.hero-title-left, .hero-title-right, .hero-cta, .halo-ring, .vertical-grid-lines) { opacity: 0; }
+.halo-ring.is-drawing { border-color: transparent; box-shadow: none; }
+.halo-ring { transition: transform var(--transition-smooth), opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 1.1s ease; }
+.ring-draw { position: absolute; overflow: visible; transform: rotate(90deg); filter: drop-shadow(0 0 14px rgba(96, 165, 250, 0.9)); }
+.ring-draw circle { fill: none; stroke-linecap: round; }
+
+/* ---------- Letters of a title while they rise ---------- */
+.in-letters [data-char] { will-change: transform, opacity; }
+
+/* ---------- Pen drawing of the statue ---------- */
+.making.is-live .making-sketch.has-pen::before { content: none; }
+.making-sketch svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: #a9d0fe; }
+.pen-edge { stroke-width: 3; }
+.pen-detail { stroke-width: 2.1; }
+.pen-tip { fill: #ffffff; stroke: none; opacity: 0; }
+.making:not(.is-live) .making-sketch svg { display: none; }
+.finish-ring { left: 50%; top: 40%; width: 86%; aspect-ratio: 1; border: 2px solid #93c5fd; border-radius: 50%; opacity: 0; pointer-events: none; }
+
+/* ---------- What a piece is made of ---------- */
+.layers { display: grid; gap: 32px; align-items: center; margin-bottom: 72px; }
+.layers-art { width: 100%; max-width: min(560px, 100svh - 100px); margin: 0 auto; overflow: visible; }
+.layers h3 { margin-bottom: 20px; font: 700 1.5rem/1.3 var(--font-display); color: var(--text-primary); }
+.layers-list { display: grid; gap: 4px; margin: 0 -14px; list-style: none; }
+.layer-row { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; width: 100%; padding: 14px; border-radius: 14px; text-align: left; transition: background-color 0.25s ease; }
+.layer-row > span:last-child { display: grid; gap: 4px; }
+.layer-row strong { font: 600 1.0625rem/1.4 var(--font-sans); color: var(--text-primary); }
+.layer-row span span { max-width: 44ch; font-size: 1rem; line-height: 1.55; color: #9aa0a6; }
+.layer-number { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(96, 165, 250, 0.55); border-radius: 50%; font: 600 0.875rem/1 var(--font-sans); color: #93c5fd; transition: background-color 0.25s ease, color 0.25s ease; }
+.layer-row[aria-pressed='true'] { background: rgba(59, 130, 246, 0.12); }
+.layer-row[aria-pressed='true'] .layer-number { background: var(--accent-blue); color: #ffffff; }
+@media (hover: hover) { .layer-row:hover { background: rgba(59, 130, 246, 0.12); } }
+
+.layer { transition: opacity 0.3s ease; }
+.layers-art.has-pick .layer { opacity: 0.3; }
+.layers-art.has-pick .layer.is-pick { opacity: 1; }
+.layers-guides path { fill: none; stroke: rgba(147, 197, 253, 0.4); stroke-width: 1.2; stroke-dasharray: 3 6; }
+.layer-mark path { fill: none; stroke: #60a5fa; stroke-width: 1.4; }
+.layer-mark circle { fill: #0b1a38; stroke: #60a5fa; stroke-width: 1.4; }
+.layer-mark text { fill: #dbeafe; font: 600 15px/1 var(--font-sans); text-anchor: middle; }
+.layer.is-pick .layer-mark circle { fill: var(--accent-blue); }
+.layer-rim { stroke: #bfdbfe; stroke-width: 1.2; stroke-opacity: 0.8; }
+.fibre-side { fill: #64748b; }
+.fibre-top { fill: #cbd5e1; }
+.weave-a, .weave-b { fill: none; stroke-width: 5.4; }
+.weave-a { stroke: #f1f5f9; }
+.weave-b { stroke: #94a3b8; }
+.bar-side, .bar-top { fill: none; stroke-width: 15; stroke-linejoin: round; }
+.bar-side { stroke: #334155; }
+.bar-top { stroke: #aab8cc; }
+.layer-sheen { opacity: 0; }
+
+@media (max-width: 1023px) {
+  /* Drawing right under the heading, so a tapped row and its layer are on screen together */
+  .layers { gap: 8px; }
+  .layers-text { display: contents; }
+  .layers h3 { margin-bottom: 12px; }
+  .layers-list { order: 1; }
+}
+@media (max-width: 639px), (max-height: 480px) {
+  .layer-mark circle { r: 20px; }
+  .layer-mark text { font-size: 21px; transform: translateY(2px); }
+}
+@media (min-width: 1024px) {
+  .layers { grid-template-columns: 1fr 1fr; gap: 64px; margin-bottom: 96px; }
+}
+
+/* ---------- Cards while they glide to a new place ---------- */
+.is-gliding .portfolio-card { animation: none !important; transition: none !important; pointer-events: none; }
+
+/* ---------- Light theme ---------- */
+[data-theme='light'] .ring-draw { filter: drop-shadow(0 0 12px rgba(37, 99, 235, 0.7)); }
+[data-theme='light'] .making-sketch svg { color: #1d4ed8; }
+[data-theme='light'] .pen-tip { fill: #1d4ed8; }
+[data-theme='light'] .layer-row span span { color: #4a5568; }
+[data-theme='light'] .layer-number { border-color: #2563eb; color: #1d4ed8; }
+[data-theme='light'] .layer-row[aria-pressed='true'] .layer-number { color: #ffffff; }
+[data-theme='light'] .layers-guides path { stroke: rgba(37, 99, 235, 0.5); }
+[data-theme='light'] .layer-mark :is(path, circle) { stroke: #2563eb; }
+[data-theme='light'] .layer-mark circle { fill: #ffffff; }
+[data-theme='light'] .layer-mark text { fill: #1d4ed8; }
+[data-theme='light'] .layer.is-pick .layer-mark circle { fill: #2563eb; }
+[data-theme='light'] .layer.is-pick .layer-mark text { fill: #ffffff; }
+[data-theme='light'] .finish-ring { border-color: #2563eb; }
+
+@media print {
+  main h2 { opacity: 1 !important; }
+}

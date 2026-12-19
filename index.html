@@ -41,10 +41,16 @@
   <link rel="stylesheet" href="assets/css/interactions.css">
   <link rel="stylesheet" href="assets/css/theme-light.css">
   <link rel="stylesheet" href="assets/css/showcase.css">
+  <link rel="stylesheet" href="assets/css/motion.css">
 
   <!-- Saved theme, set before anything is drawn. Dark is the default. -->
   <script>
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+    // The opening animation starts hidden. If motion.js never takes over, everything shows anyway.
+    if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro');
+      setTimeout(function () { document.documentElement.classList.remove('intro'); }, 3000);
+    }
   </script>
 
   <!-- Google Analytics (GA4): put the real measurement ID here; nothing loads until then -->
@@ -597,6 +603,37 @@
             Superior <span class="font-serif italic font-normal text-accent-gradient">Durability</span> Over Stone & Plaster.
           </h2>
         </div>
+        <!-- What a piece is made of: the layers open up as you scroll -->
+        <div class="layers" id="layers">
+          <div class="layers-text">
+            <h3>Inside one of our pieces</h3>
+            <ul class="layers-list">
+              <li><button type="button" class="layer-row" data-layer="1" aria-pressed="false"><span class="layer-number">1</span><span><strong>Finish</strong><span>Bronze, gold, stone or marble look, painted by hand and sealed.</span></span></button></li>
+              <li><button type="button" class="layer-row" data-layer="2" aria-pressed="false"><span class="layer-number">2</span><span><strong>Resin</strong><span>Isophthalic resin keeps out rain, heat and damp.</span></span></button></li>
+              <li><button type="button" class="layer-row" data-layer="3" aria-pressed="false"><span class="layer-number">3</span><span><strong>Glass fibre</strong><span>Layers of glass fibre carry the strength without the weight.</span></span></button></li>
+              <li><button type="button" class="layer-row" data-layer="4" aria-pressed="false"><span class="layer-number">4</span><span><strong>Steel frame</strong><span>A steel core inside gates and tall pieces keeps them steady.</span></span></button></li>
+            </ul>
+          </div>
+          <svg class="layers-art" viewBox="0 0 560 590" aria-hidden="true">
+            <defs>
+              <linearGradient id="ly-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2c12"/><stop offset=".26" stop-color="#8f5f2e"/><stop offset=".43" stop-color="#c8924f"/><stop offset=".5" stop-color="#ffe9bf"/><stop offset=".56" stop-color="#d09a56"/><stop offset=".78" stop-color="#7d4f24"/><stop offset="1" stop-color="#3d240e"/></linearGradient>
+              <linearGradient id="ly-bronze-side"><stop offset="0" stop-color="#6b421c"/><stop offset=".5" stop-color="#b98248"/><stop offset="1" stop-color="#4e2f12"/></linearGradient>
+              <linearGradient id="ly-resin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93c5fd" stop-opacity=".75"/><stop offset=".5" stop-color="#3b82f6" stop-opacity=".5"/><stop offset="1" stop-color="#1d4ed8" stop-opacity=".7"/></linearGradient>
+              <linearGradient id="ly-resin-side"><stop offset="0" stop-color="#1e40af" stop-opacity=".85"/><stop offset=".5" stop-color="#60a5fa" stop-opacity=".8"/><stop offset="1" stop-color="#1e3a8a" stop-opacity=".85"/></linearGradient>
+              <linearGradient id="ly-sheen" x1="0" x2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+              <radialGradient id="ly-glow"><stop offset="0" stop-color="#3b82f6" stop-opacity=".5"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
+              <pattern id="ly-weave" width="14" height="14" patternUnits="userSpaceOnUse"><path class="weave-a" d="M0 3.5H14M0 10.5H14"/><path class="weave-b" d="M3.5 0V7M10.5 7V14"/></pattern>
+              <clipPath id="ly-top"><rect x="-122" y="-122" width="244" height="244" rx="26"/></clipPath>
+              <path id="ly-bars" transform="matrix(1 0.36 -1 0.36 300 0)" d="M-114 -114H114V114H-114ZM0 -114V114M-114 0H114"/>
+            </defs>
+            <ellipse class="layers-glow" cx="300" cy="500" rx="250" ry="90" fill="url(#ly-glow)"/>
+            <g class="layers-guides"><path d="M71.2 96V476M528.8 96V476M300 178.4V558.4"/></g>
+            <g class="layer" data-layer="4" transform="translate(0 476)"><g class="layer-move"><g class="layer-lift"><use href="#ly-bars" y="12" class="bar-side"/><use href="#ly-bars" y="10" class="bar-side"/><use href="#ly-bars" y="8" class="bar-side"/><use href="#ly-bars" y="6" class="bar-side"/><use href="#ly-bars" y="4" class="bar-side"/><use href="#ly-bars" y="2" class="bar-side"/><use href="#ly-bars" class="bar-top"/><g class="layer-mark"><path d="M67.2 0H47.2"/><circle cx="31.2" cy="0" r="15"/><text x="31.2" y="5">4</text></g></g></g></g>
+            <g class="layer" data-layer="3" transform="translate(0 344)"><g class="layer-move"><g class="layer-lift"><g class="fibre-sheet" transform="translate(0 20)"><g><path class="fibre-side" d="M71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.2 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5L518 -9.4L521.8 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.8 5L528.3 7.1L527 9.1L524.8 11L521.8 12.8L518 14.4L326 83.5L321.6 84.8L316.7 85.9L311.4 86.7L305.8 87.2L300 87.4L294.2 87.2L288.6 86.7L283.3 85.9L278.4 84.8L274 83.5L82 14.4L78.2 12.8L75.2 11L73 9.1L71.7 7.1L71.2 5Z"/><path class="fibre-top" d="M518 -9.4L521.7 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.3 2.1L527 4.1L524.8 6L521.7 7.8L518 9.4L326 78.5L321.6 79.8L316.7 80.9L311.4 81.7L305.8 82.2L300 82.4L294.2 82.2L288.6 81.7L283.3 80.9L278.4 79.8L274 78.5L82 9.4L78.3 7.8L75.2 6L73 4.1L71.7 2.1L71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.3 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5Z"/><g transform="matrix(1 0.36 -1 0.36 300 0)"><rect x="-122" y="-122" width="244" height="244" rx="26" fill="url(#ly-weave)"/></g></g></g><g class="fibre-sheet" transform="translate(0 0)"><g><path class="fibre-side" d="M71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.2 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5L518 -9.4L521.8 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.8 5L528.3 7.1L527 9.1L524.8 11L521.8 12.8L518 14.4L326 83.5L321.6 84.8L316.7 85.9L311.4 86.7L305.8 87.2L300 87.4L294.2 87.2L288.6 86.7L283.3 85.9L278.4 84.8L274 83.5L82 14.4L78.2 12.8L75.2 11L73 9.1L71.7 7.1L71.2 5Z"/><path class="fibre-top" d="M518 -9.4L521.7 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.3 2.1L527 4.1L524.8 6L521.7 7.8L518 9.4L326 78.5L321.6 79.8L316.7 80.9L311.4 81.7L305.8 82.2L300 82.4L294.2 82.2L288.6 81.7L283.3 80.9L278.4 79.8L274 78.5L82 9.4L78.3 7.8L75.2 6L73 4.1L71.7 2.1L71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.3 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5Z"/><g transform="matrix(1 0.36 -1 0.36 300 0)"><rect x="-122" y="-122" width="244" height="244" rx="26" fill="url(#ly-weave)"/></g></g></g><g class="fibre-sheet" transform="translate(0 -20)"><g><path class="fibre-side" d="M71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.2 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5L518 -9.4L521.8 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.8 5L528.3 7.1L527 9.1L524.8 11L521.8 12.8L518 14.4L326 83.5L321.6 84.8L316.7 85.9L311.4 86.7L305.8 87.2L300 87.4L294.2 87.2L288.6 86.7L283.3 85.9L278.4 84.8L274 83.5L82 14.4L78.2 12.8L75.2 11L73 9.1L71.7 7.1L71.2 5Z"/><path class="fibre-top" d="M518 -9.4L521.7 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.3 2.1L527 4.1L524.8 6L521.7 7.8L518 9.4L326 78.5L321.6 79.8L316.7 80.9L311.4 81.7L305.8 82.2L300 82.4L294.2 82.2L288.6 81.7L283.3 80.9L278.4 79.8L274 78.5L82 9.4L78.3 7.8L75.2 6L73 4.1L71.7 2.1L71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.3 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5Z"/><g transform="matrix(1 0.36 -1 0.36 300 0)"><rect x="-122" y="-122" width="244" height="244" rx="26" fill="url(#ly-weave)"/></g></g></g><g class="layer-mark"><path d="M67.2 0H47.2"/><circle cx="31.2" cy="0" r="15"/><text x="31.2" y="5">3</text></g></g></g></g>
+            <g class="layer" data-layer="2" transform="translate(0 220)"><g class="layer-move"><g class="layer-lift"><path d="M71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.2 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5L518 -9.4L521.8 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.8 15L528.3 17.1L527 19.1L524.8 21L521.8 22.8L518 24.4L326 93.5L321.6 94.8L316.7 95.9L311.4 96.7L305.8 97.2L300 97.4L294.2 97.2L288.6 96.7L283.3 95.9L278.4 94.8L274 93.5L82 24.4L78.2 22.8L75.2 21L73 19.1L71.7 17.1L71.2 15Z" fill="url(#ly-resin-side)"/><path class="layer-rim" d="M518 -9.4L521.7 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.3 2.1L527 4.1L524.8 6L521.7 7.8L518 9.4L326 78.5L321.6 79.8L316.7 80.9L311.4 81.7L305.8 82.2L300 82.4L294.2 82.2L288.6 81.7L283.3 80.9L278.4 79.8L274 78.5L82 9.4L78.3 7.8L75.2 6L73 4.1L71.7 2.1L71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.3 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5Z" fill="url(#ly-resin)"/><g class="layer-mark"><path d="M67.2 0H47.2"/><circle cx="31.2" cy="0" r="15"/><text x="31.2" y="5">2</text></g></g></g></g>
+            <g class="layer" data-layer="1" transform="translate(0 96)"><g class="layer-move"><g class="layer-lift"><path d="M71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.2 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5L518 -9.4L521.8 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.8 8L528.3 10.1L527 12.1L524.8 14L521.8 15.8L518 17.4L326 86.5L321.6 87.8L316.7 88.9L311.4 89.7L305.8 90.2L300 90.4L294.2 90.2L288.6 89.7L283.3 88.9L278.4 87.8L274 86.5L82 17.4L78.2 15.8L75.2 14L73 12.1L71.7 10.1L71.2 8Z" fill="url(#ly-bronze-side)"/><path d="M518 -9.4L521.7 -7.8L524.8 -6L527 -4.1L528.3 -2.1L528.8 0L528.3 2.1L527 4.1L524.8 6L521.7 7.8L518 9.4L326 78.5L321.6 79.8L316.7 80.9L311.4 81.7L305.8 82.2L300 82.4L294.2 82.2L288.6 81.7L283.3 80.9L278.4 79.8L274 78.5L82 9.4L78.3 7.8L75.2 6L73 4.1L71.7 2.1L71.2 0L71.7 -2.1L73 -4.1L75.2 -6L78.3 -7.8L82 -9.4L274 -78.5L278.4 -79.8L283.3 -80.9L288.6 -81.7L294.2 -82.2L300 -82.4L305.8 -82.2L311.4 -81.7L316.7 -80.9L321.6 -79.8L326 -78.5Z" fill="url(#ly-bronze)"/><g transform="matrix(1 0.36 -1 0.36 300 0)" clip-path="url(#ly-top)"><rect class="layer-sheen" x="-122" y="-122" width="244" height="244" fill="url(#ly-sheen)"/></g><g class="layer-mark"><path d="M67.2 0H47.2"/><circle cx="31.2" cy="0" r="15"/><text x="31.2" y="5">1</text></g></g></g></g>
+          </svg>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div class="p-8 rounded-2xl glass-panel border border-white/[0.08] scroll-reveal">
             <div class="w-12 h-12 rounded-lg bg-[#3b82f6]/10 border border-[#3b82f6]/30 flex items-center justify-center text-[#3b82f6] mb-6">
@@ -975,5 +1012,7 @@
   <script src="assets/js/luxury.js" defer></script>
   <script src="assets/js/interactions.js" defer></script>
   <script src="assets/js/showcase.js" defer></script>
+  <script src="assets/js/anime.umd.min.js" defer></script>
+  <script src="assets/js/motion.js" defer></script>
 </body>
 </html>
