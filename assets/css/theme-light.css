@@ -1,0 +1,112 @@
+/* Light theme. Only applies when the switch in the header sets data-theme="light" on <html>,
+   so the dark design never depends on this file. Photos keep their black background. */
+
+:root[data-theme='light'] {
+  --bg-dark: #f4f6fb;
+  --bg-surface: #ffffff;
+  --border-hairline: rgba(15, 23, 42, 0.13);
+  --border-accent: rgba(37, 99, 235, 0.5);
+  --text-primary: #0b1220;
+  --accent-blue: #2563eb;
+  --heart: #e11d48;
+}
+
+[data-theme='light'] body { background-color: #f4f6fb; color: #0b1220; }
+
+/* ---------- Tailwind colours used in the pages ---------- */
+[data-theme='light'] [class~='bg-[#0c0e14]'],
+[data-theme='light'] [class~='bg-[#0d0f15]'] { background-color: #e9edf6; }
+[data-theme='light'] footer { background-color: #e3e8f3; }
+[data-theme='light'] [class~='text-white'],
+[data-theme='light'] [class~='text-white/90'],
+[data-theme='light'] [class~='text-white/80'] { color: #0b1220; }
+[data-theme='light'] [class~='text-[#9aa0a6]'],
+[data-theme='light'] [class~='text-[#8b9096]'],
+[data-theme='light'] [class~='text-white/40'] { color: #4a5568; }
+[data-theme='light'] [class~='text-[#3b82f6]'] { color: #1d4ed8; }
+[data-theme='light'] [class~='text-emerald-400'] { color: #047857; }
+[data-theme='light'] [class~='border-white/10'],
+[data-theme='light'] [class~='border-white/[0.06]'],
+[data-theme='light'] [class~='border-white/[0.08]'] { border-color: rgba(15, 23, 42, 0.14); }
+[data-theme='light'] [class~='border-white/20'] { border-color: rgba(15, 23, 42, 0.32); }
+[data-theme='light'] [class~='bg-white/10'] { background-color: rgba(37, 99, 235, 0.12); }
+[data-theme='light'] [class~='bg-black/40'],
+[data-theme='light'] [class~='bg-black/50'] { background-color: #ffffff; }
+[data-theme='light'] input[type='text'],
+[data-theme='light'] textarea { border-color: rgba(15, 23, 42, 0.42); }
+[data-theme='light'] input[type='text']:focus,
+[data-theme='light'] textarea:focus { border-color: #2563eb; }
+[data-theme='light'] ::placeholder { color: #64748b; }
+[data-theme='light'] [class~='bg-neutral-800'] { background-color: #cbd5e1; }
+[data-theme='light'] .peer:checked + div { border-color: #2563eb; background-color: rgba(37, 99, 235, 0.1); }
+[data-theme='light'] .text-accent-gradient { background-image: linear-gradient(135deg, #0b1220 20%, #2563eb 100%); }
+
+@media (hover: hover) {
+  [data-theme='light'] [class~='hover:text-white']:hover,
+  [data-theme='light'] [class~='hover:text-[#3b82f6]']:hover,
+  [data-theme='light'] .group:hover [class~='group-hover:text-[#3b82f6]'] { color: #1d4ed8; }
+  [data-theme='light'] [class~='hover:border-[#3b82f6]']:hover { border-color: #2563eb; }
+  [data-theme='light'] .faq-item summary:hover { color: #1d4ed8; }
+}
+
+/* These sit on blue or on a dark photo, so they stay light */
+[data-theme='light'] .btn-liquid-gold,
+[data-theme='light'] .btn-liquid-gold [class~='text-white'] { color: #ffffff; }
+[data-theme='light'] .portfolio-card [class~='bg-black/70'] { color: #93c5fd; border-color: rgba(255, 255, 255, 0.2); }
+
+/* ---------- Header and menus ---------- */
+[data-theme='light'] .lourve-header { background: rgba(255, 255, 255, 0.86); }
+[data-theme='light'] .nav-link-item.active { color: #0b1220; }
+[data-theme='light'] .nav-link-item::after { box-shadow: none; }
+[data-theme='light'] .mobile-menu-btn,
+[data-theme='light'] .mobile-menu-close { border-color: rgba(15, 23, 42, 0.3); color: #0b1220; }
+[data-theme='light'] .mobile-menu-overlay { background: rgba(244, 246, 251, 0.99); }
+[data-theme='light'] .mobile-nav-link { color: #334155; }
+[data-theme='light'] .mobile-nav-link.active { color: #1d4ed8; }
+[data-theme='light'] .saved-btn { color: #0b1220; }
+[data-theme='light'] .saved-btn[aria-expanded='true'] { color: var(--heart); }
+[data-theme='light'] .theme-toggle { border-color: rgba(15, 23, 42, 0.25); background: #dbe3f3; color: #334155; }
+[data-theme='light'] .theme-thumb { box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35); }
+[data-theme='light'] .saved-menu { border-color: rgba(15, 23, 42, 0.14); background: #ffffff; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); color: #0b1220; }
+[data-theme='light'] .saved-empty,
+[data-theme='light'] .saved-list button,
+[data-theme='light'] .search-empty { color: #4a5568; }
+[data-theme='light'] .saved-list li { border-color: rgba(15, 23, 42, 0.12); }
+
+/* ---------- Hero and finale ---------- */
+[data-theme='light'] .hero-museum::before {
+  background:
+    radial-gradient(ellipse 55% 65% at 50% 50%, rgba(37, 99, 235, 0.2) 0%, transparent 68%),
+    radial-gradient(ellipse 35% 40% at 50% 75%, rgba(59, 130, 246, 0.14) 0%, transparent 55%);
+}
+[data-theme='light'] .grid-col-line { border-color: rgba(15, 23, 42, 0.06); }
+[data-theme='light'] .museum-headline { color: #0b1220; text-shadow: none; }
+[data-theme='light'] .halo-ring,
+[data-theme='light'] .finale-portal {
+  box-shadow:
+    0 0 0 1px rgba(37, 99, 235, 0.35),
+    0 0 34px rgba(37, 99, 235, 0.6),
+    0 0 110px rgba(59, 130, 246, 0.45),
+    inset 0 0 26px rgba(37, 99, 235, 0.4);
+}
+[data-theme='light'] .model-loading-skeleton span { color: #4a5568; }
+[data-theme='light'] .atelier-finale-section { background: radial-gradient(circle at 50% var(--art-center), rgba(37, 99, 235, 0.2) 0%, #f4f6fb 70%); }
+[data-theme='light'] .finale-content::before { background: linear-gradient(to bottom, transparent, rgba(244, 246, 251, 0.92) 100px, rgba(244, 246, 251, 0.97) 220px); }
+/* Line icons in the outlined call button */
+[data-theme='light'] .finale-content a:not(.btn-liquid-gold) svg { stroke: currentColor; }
+
+/* ---------- Panels ---------- */
+[data-theme='light'] .glass-panel { background: rgba(255, 255, 255, 0.85); }
+[data-theme='light'] .faq-item p { color: #4a5568; }
+[data-theme='light'] .ba-label-left { color: #ffffff; }
+[data-theme='light'] .ba-handle { background: #ffffff; }
+[data-theme='light'] .filter-pill { background: rgba(37, 99, 235, 0.1); box-shadow: none; }
+[data-theme='light'] .search { border-color: rgba(15, 23, 42, 0.3); color: #0b1220; }
+[data-theme='light'] .search.is-open { border-color: #2563eb; }
+[data-theme='light'] .hold-btn { border-color: rgba(15, 23, 42, 0.28); color: #334155; }
+[data-theme='light'] .hold-btn.is-holding { border-color: #be123c; color: #ffffff; }
+[data-theme='light'] .photo-wait::before,
+[data-theme='light'] .photo-ready::before { background-color: #1a2030; }
+[data-theme='light'] :focus-visible { outline-color: #1d4ed8; }
+
+[data-theme='light'] ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.28); }

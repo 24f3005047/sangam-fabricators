@@ -1,0 +1,354 @@
+/* Small interactions: theme switch, saved designs, search, filter pill, hold button,
+   progress button, photo skeletons. Behaviour is in interactions.js and luxury.js. */
+
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --heart: #f43f5e;
+}
+
+/* ---------- Header: room for the new buttons ---------- */
+.header-actions { display: flex; align-items: center; gap: 12px; }
+
+.saved-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #ffffff;
+  transition: color 0.2s ease;
+}
+.saved-btn .icon { width: 21px; height: 21px; }
+.saved-btn[aria-expanded='true'] { color: var(--heart); }
+
+.saved-count {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--heart);
+  color: #ffffff;
+  font: 600 11px/18px var(--font-mono);
+  text-align: center;
+}
+.saved-count.is-bumped { animation: bump 0.45s var(--spring); }
+@keyframes bump { 40% { transform: scale(1.45); } }
+
+@media (max-width: 400px) {
+  .lourve-header > div { padding-inline: 16px; }
+  .lourve-header .group span { font-size: 1.25rem; letter-spacing: 0.16em; }
+  .header-actions { gap: 4px; }
+}
+
+/* Tablets use the menu button; the full row of links needs a wider screen */
+@media (max-width: 1023px) {
+  .main-nav { display: none !important; }
+  .lourve-header .mobile-menu-btn { display: flex !important; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .main-nav { gap: 22px !important; }
+  .main-nav .nav-quote { display: none; } /* the Enquire button beside it goes to the same place */
+}
+
+/* ---------- Toggle squash: theme switch ---------- */
+.theme-toggle {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 58px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.75);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle::before { content: ''; position: absolute; inset: -7px -4px; } /* finger-sized */
+.theme-toggle .icon { width: 15px; height: 15px; }
+
+.theme-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+  transition: width 0.18s ease, translate 0.42s var(--settle);
+}
+/* The knob covers the icon you would switch to last, so the free icon is the other theme */
+.theme-toggle:active .theme-thumb { width: 31px; }
+.theme-toggle[aria-checked='true'] .theme-thumb { translate: 26px 0; }
+.theme-toggle[aria-checked='true']:active .theme-thumb { translate: 19px 0; }
+.theme-thumb.is-moving { animation: squash 0.5s ease-out; }
+@keyframes squash {
+  0% { scale: 1 1; }
+  28% { scale: 1.45 0.72; }
+  58% { scale: 0.78 1.14; }
+  80% { scale: 1.07 0.95; }
+  100% { scale: 1 1; }
+}
+
+/* The new theme opens as a circle from the switch */
+.theme-change::view-transition-old(root),
+.theme-change::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-change::view-transition-new(root) { animation: theme-open 0.6s var(--settle); }
+@keyframes theme-open { from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); } to { clip-path: circle(150vmax at var(--theme-x) var(--theme-y)); } }
+
+/* ---------- Magnetic Enquire button ---------- */
+.enquire-btn { white-space: nowrap; transition: color 0.2s ease, border-color 0.2s ease; will-change: transform; }
+.enquire-btn span { display: inline-block; }
+
+/* ---------- Pill glide: collection filters ---------- */
+.filter-bar { position: relative; }
+.filter-bar .filter-btn { position: relative; z-index: 1; min-height: 38px; }
+.filter-bar.has-pill .filter-btn.active { border-color: transparent; }
+.filter-btn:active { scale: 0.96; }
+.filter-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid var(--accent-blue);
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.14);
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.25);
+  pointer-events: none;
+}
+.filter-pill.is-ready { transition: transform 0.5s var(--settle), width 0.5s var(--settle), height 0.3s ease; }
+
+/* ---------- Search expand ---------- */
+.search-slot { width: 42px; height: 38px; margin-left: auto; }
+.search {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 42px;
+  height: 38px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 19px;
+  background: var(--bg-dark);
+  color: #ffffff;
+  transition: width 0.45s var(--settle), border-color 0.2s ease, box-shadow 0.3s ease;
+}
+.search.is-open { width: min(340px, 100%); border-color: var(--accent-blue); box-shadow: 0 0 0 6px var(--bg-dark), 0 0 22px 4px rgba(59, 130, 246, 0.35); }
+.search button { flex: none; display: grid; place-items: center; width: 40px; height: 38px; }
+.search .icon { width: 16px; height: 16px; }
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  color: inherit;
+  font: 400 16px/1 var(--font-sans);
+  opacity: 0;
+  outline: none;
+  transition: opacity 0.2s ease;
+}
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-input::placeholder { color: #8b9096; }
+.search-close { opacity: 0; transform: rotate(-90deg); transition: opacity 0.2s ease, transform 0.35s var(--settle); }
+.search:not(.is-open) .search-input, .search:not(.is-open) .search-close { visibility: hidden; }
+.search.is-open .search-input, .search.is-open .search-close { opacity: 1; transform: none; transition-delay: 0.12s; }
+.search-empty { padding: 48px 0; font-family: var(--font-sans); font-size: 1.0625rem; text-align: center; color: #9aa0a6; }
+
+/* Phones: the search button shares the first row of filters */
+@media (max-width: 639px) {
+  .search { top: 0; bottom: auto; }
+  .search-slot { order: 1; }
+  .filter-btn[data-filter] ~ .filter-btn[data-filter] ~ .filter-btn[data-filter] { order: 2; }
+}
+
+/* ---------- Skeleton handoff: photos ---------- */
+.photo-wait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(100deg, transparent 30%, rgba(147, 197, 253, 0.16) 50%, transparent 70%) 0 0 / 220% 100%, #10131c;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+.photo-wait img { opacity: 0; }
+.photo-ready::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #10131c; pointer-events: none; animation: hand-off 0.6s ease forwards; }
+.photo-ready img { animation: sharpen 0.6s ease; }
+@keyframes hand-off { to { opacity: 0; visibility: hidden; } }
+@keyframes sharpen { from { filter: blur(14px); } }
+
+/* ---------- Velocity tilt ---------- */
+.portfolio-card.is-tilting { z-index: 10; transition: border-color 0.3s ease, box-shadow 0.3s ease; will-change: transform; }
+
+/* ---------- Liquid heart ---------- */
+.heart {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(2, 2, 4, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-tap-highlight-color: transparent;
+}
+.heart svg { width: 24px; height: 24px; overflow: visible; transition: transform 0.2s ease; }
+.heart:active svg { transform: scale(0.82); }
+.heart-line { fill: none; stroke: #ffffff; stroke-width: 1.7; stroke-linejoin: round; transition: stroke 0.35s ease 0.2s; }
+.heart-level { transform: translateY(25px); transition: transform 0.45s ease-in; }
+.heart-wave { fill: var(--heart); }
+.heart[aria-pressed='true'] .heart-level { transform: translateY(-3px); transition: transform 0.95s cubic-bezier(0.35, 0.1, 0.25, 1); }
+.heart[aria-pressed='true'] .heart-line { stroke: var(--heart); }
+.heart.is-filling .heart-wave { animation: slosh 0.5s linear 2; }
+.heart.is-filling svg { animation: heart-pop 0.45s var(--spring) 0.8s; }
+.heart.is-draining .heart-wave { animation: slosh 0.45s linear 1; }
+@keyframes slosh { to { transform: translateX(-24px); } }
+@keyframes heart-pop { 45% { transform: scale(1.32, 1.16); } 70% { transform: scale(0.92, 1.06); } }
+/* Drops thrown off when it fills */
+.heart::before, .heart::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: var(--heart);
+  box-shadow: 0 0 0 0 var(--heart);
+  opacity: 0;
+}
+.heart.is-filling::before { animation: drop-a 0.55s ease-out 0.85s; }
+.heart.is-filling::after { animation: drop-b 0.55s ease-out 0.85s; }
+@keyframes drop-a { from { opacity: 1; } to { opacity: 0; transform: translate(-21px, -24px) scale(0.4); } }
+@keyframes drop-b { from { opacity: 1; } to { opacity: 0; transform: translate(22px, -20px) scale(0.5); } }
+
+/* ---------- Origin-aware menus ---------- */
+.saved-menu {
+  position: fixed;
+  z-index: 100000;
+  width: min(340px, 100vw - 24px);
+  max-height: calc(100dvh - 110px);
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  background: #0c0e14;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  transform-origin: var(--from-x, 100%) 0; /* the heart that opened it */
+  transform: scale(0.2);
+  opacity: 0;
+  transition: transform 0.22s ease-in, opacity 0.18s ease-in;
+}
+.saved-menu.is-open { transform: none; opacity: 1; transition: transform 0.42s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.16s ease; }
+.saved-title { font-size: 1.0625rem; font-weight: 600; }
+.saved-empty { margin-top: 6px; font-size: 0.9375rem; color: #9aa0a6; }
+.saved-list li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.saved-list { margin-top: 8px; list-style: none; }
+.saved-list img { width: 52px; height: 52px; flex: none; border-radius: 10px; object-fit: cover; background: #000000; }
+.saved-list span { flex: 1; min-width: 0; font-size: 0.9375rem; line-height: 1.3; }
+.saved-list button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #9aa0a6; }
+.saved-list button .icon { width: 16px; height: 16px; }
+.saved-actions { display: grid; gap: 10px; margin-top: 16px; }
+.saved-menu:not(.has-items) .saved-actions, .saved-menu.has-items .saved-empty { display: none; }
+.saved-ask { display: grid; place-items: center; min-height: 48px; padding: 8px 16px; border-radius: 999px; font-size: 0.9375rem; font-weight: 600; text-align: center; }
+
+/* The phone menu opens as a circle from its button */
+.mobile-menu-overlay {
+  opacity: 1;
+  clip-path: circle(0 at var(--from-x, 100%) var(--from-y, 40px));
+  transition: clip-path 0.4s cubic-bezier(0.5, 0, 0.75, 0), visibility 0s 0.4s;
+}
+.mobile-menu-overlay.active { clip-path: circle(150vmax at var(--from-x, 100%) var(--from-y, 40px)); transition: clip-path 0.65s var(--settle); }
+
+/* ---------- Hold to confirm ---------- */
+.hold-btn {
+  --fill: 0;
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: #c9cdd2;
+  font: 500 14px/1.3 var(--font-sans);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: scale 0.25s var(--settle), border-color 0.25s ease, color 0.25s ease;
+}
+.hold-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #be123c;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--settle);
+}
+.hold-label { position: relative; }
+.hold-btn.is-holding { scale: 0.975; border-color: #e11d48; color: #ffffff; }
+.hold-btn.is-holding::before { transform: none; transition: transform 1.1s linear; }
+.hold-btn.is-confirmed { animation: bump-small 0.4s var(--spring); }
+@keyframes bump-small { 40% { scale: 1.03; } }
+#conciergeForm .hold-form { width: auto; min-width: 220px; margin: 16px auto 0; }
+
+/* ---------- Button to progress: quote form ---------- */
+#conciergeForm button[type='submit'] {
+  position: relative;
+  overflow: hidden;
+  clip-path: inset(-40px round 40px);
+  transition: clip-path 0.4s var(--settle), transform 0.3s ease, box-shadow 0.3s ease, opacity 0.2s;
+}
+#conciergeForm button[type='submit'] > * { position: relative; z-index: 1; transition: opacity 0.18s ease; }
+#conciergeForm button[type='submit']::after { content: ''; position: absolute; inset: 0; background: #22c55e; transform: scaleX(0); transform-origin: left; }
+#conciergeForm button.is-sending { clip-path: inset(calc(50% - 5px) 0 round 5px); transform: none; opacity: 1; cursor: progress; }
+#conciergeForm button.is-sending > * { opacity: 0; }
+#conciergeForm button.is-sending::after { animation: fill-up 1.05s cubic-bezier(0.4, 0, 0.3, 1) 0.2s forwards; }
+#conciergeForm button.is-done { clip-path: inset(0 round 40px); cursor: default; background: #15803d; }
+#conciergeForm button.is-done > * { opacity: 1; transition-delay: 0.15s; }
+#conciergeForm button.is-done::after { display: none; }
+@keyframes fill-up { to { transform: none; } }
+
+/* ---------- Mouse only ---------- */
+@media (hover: hover) {
+  .saved-btn:hover { color: var(--heart); }
+  .theme-toggle:hover, .search:hover { border-color: var(--accent-blue); }
+  .heart:hover { border-color: var(--heart); }
+  .saved-list button:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+  .hold-btn:hover { border-color: #e11d48; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Holding still needs to show progress */
+  .hold-btn.is-holding::before { transition: transform 1.1s linear !important; }
+  .photo-wait::before { animation: none !important; }
+  .photo-ready::before { display: none; }
+  #conciergeForm button.is-sending { clip-path: none; }
+  #conciergeForm button.is-sending > * { opacity: 1; }
+  #conciergeForm button.is-sending::after { display: none; }
+}
+
+@media print {
+  .saved-btn, .theme-toggle, .saved-menu, .heart, .hold-btn, .filter-bar { display: none !important; }
+}

@@ -24,6 +24,12 @@
   <!-- Custom CSS -->
   <link rel="stylesheet" href="/assets/css/luxury.css">
   <link rel="stylesheet" href="/assets/css/tailwind.css">
+  <link rel="stylesheet" href="/assets/css/theme-light.css">
+
+  <!-- Saved theme, set before anything is drawn. Dark is the default. -->
+  <script>
+    try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+  </script>
   
   <style>
     .error-glow {

@@ -9,8 +9,11 @@ Website for a fibre and resin workshop in Lucknow that makes god statues, weddin
 | `index.html` | The whole site |
 | `404.html` | Page-not-found screen |
 | `assets/css/luxury.css` | Custom styles |
+| `assets/css/interactions.css` | Theme switch, saved designs, search and other small interactions |
+| `assets/css/theme-light.css` | Light theme colours (dark is the default) |
 | `assets/css/tailwind.css` | Generated Tailwind utilities, don't edit by hand |
 | `assets/js/luxury.js` | Filters, photo viewer, slider, quote form, 3D model |
+| `assets/js/interactions.js` | Theme switch, saved designs, magnetic and hold buttons |
 | `assets/images/` | Photos in two sizes, share image, app icons |
 | `tailwind.config.js`, `tailwind.input.css` | Only used to regenerate `tailwind.css` |
 | `vercel.json`, `vercel-build.sh` | Vercel settings and build |

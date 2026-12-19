@@ -67,6 +67,61 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterButtons = document.querySelectorAll('.filter-btn');
   const portfolioCards = document.querySelectorAll('.portfolio-card');
 
+  const showCards = (matches) => {
+    let shown = 0;
+    portfolioCards.forEach((card) => {
+      const visible = matches(card);
+      card.style.display = visible ? '' : 'none';
+      if (visible) shown += 1;
+    });
+    return shown;
+  };
+
+  // ----- Search: the round button opens into a field over the filters -----
+  const search = document.getElementById('designSearch');
+  const searchInput = document.getElementById('searchInput');
+  const searchOpen = search.querySelector('.search-open');
+  const searchClose = search.querySelector('.search-close');
+  const searchEmpty = document.getElementById('searchEmpty');
+  const allWorks = document.querySelector('.filter-btn[data-filter="all"]');
+  const plain = (text) => text.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+  const setSearch = (open) => {
+    search.classList.toggle('is-open', open);
+    searchOpen.setAttribute('aria-expanded', String(open));
+    searchInput.tabIndex = open ? 0 : -1;
+    searchClose.tabIndex = open ? 0 : -1;
+  };
+  const closeSearch = () => {
+    setSearch(false);
+    searchInput.value = '';
+    searchEmpty.hidden = true;
+  };
+  searchOpen.addEventListener('click', () => {
+    if (!allWorks.classList.contains('active')) allWorks.click(); // search looks through every design
+    setSearch(true);
+    searchInput.focus({ preventScroll: true });
+  });
+  searchInput.addEventListener('input', () => {
+    const words = plain(searchInput.value).split(' ').filter(Boolean);
+    const shown = showCards((card) => {
+      const text = plain(card.querySelector('h3').textContent + ' ' + card.querySelector('h3 + p').textContent + ' ' +
+        card.querySelector('span').textContent + ' ' + card.dataset.keywords);
+      return words.every((word) => text.includes(word));
+    });
+    searchEmpty.hidden = shown > 0;
+    searchEmpty.textContent = shown ? '' :
+      'No design here matches \u201c' + searchInput.value.trim() + '\u201d. Send us a photo and we can make it.';
+  });
+  const leaveSearch = () => {
+    allWorks.click(); // shows every card again and closes the field
+    searchOpen.focus({ preventScroll: true });
+  };
+  searchClose.addEventListener('click', leaveSearch);
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); leaveSearch(); }
+  });
+
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       filterButtons.forEach((b) => {
@@ -79,13 +134,10 @@ document.addEventListener('DOMContentLoaded', () => {
         b.setAttribute('aria-pressed', String(selected));
       });
 
-      const filter = btn.getAttribute('data-filter');
-      portfolioCards.forEach((card) => {
-        // Clear any tilt left over from the mouse
-        card.style.transform = '';
-        card.style.zIndex = '';
-        const visible = filter === 'all' || card.getAttribute('data-category') === filter;
-        card.style.display = visible ? '' : 'none';
+      closeSearch();
+      showCards((card) => {
+        const filter = btn.getAttribute('data-filter');
+        return filter === 'all' || card.getAttribute('data-category') === filter;
       });
     });
   });
@@ -267,13 +319,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(waMsg);
 
+      // The button becomes a progress bar, then a confirmation, then itself again.
+      // WhatsApp opens at once (below); the animation never delays it.
       submitBtn.classList.add('is-sending');
       submitLabel.textContent = 'Opening WhatsApp...';
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
-        submitBtn.classList.remove('is-sending');
-        submitLabel.textContent = submitText;
-      }, 2500);
+        submitBtn.classList.add('is-done');
+        submitLabel.textContent = 'WhatsApp opened. Press send there';
+        resetTimer = setTimeout(() => {
+          submitBtn.classList.remove('is-sending', 'is-done');
+          submitLabel.textContent = submitText;
+        }, 3000);
+      }, 1300);
 
       // Open straight away: browsers block pop-ups that are opened after a delay.
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -460,10 +518,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (mobileMenuBtn && mobileMenuOverlay && mobileMenuClose) {
     // While the menu is open, nothing behind it can be focused or clicked
-    const behindMenu = document.querySelectorAll('.lourve-header, main, footer, .floating-actions-dock');
+    const behindMenu = document.querySelectorAll('.lourve-header, .saved-menu, main, footer, .floating-actions-dock');
     const isOpen = () => mobileMenuOverlay.classList.contains('active');
 
     const setMenu = (open) => {
+      const from = mobileMenuBtn.getBoundingClientRect();
+      if (from.width) {
+        mobileMenuOverlay.style.setProperty('--from-x', from.left + from.width / 2 + 'px');
+        mobileMenuOverlay.style.setProperty('--from-y', from.top + from.height / 2 + 'px');
+      }
       mobileMenuOverlay.classList.toggle('active', open);
       mobileMenuBtn.setAttribute('aria-expanded', String(open));
       document.body.style.overflow = open ? 'hidden' : '';
@@ -487,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'Escape' && isOpen()) closeAndReturnFocus();
     });
     // Rotating or widening past the mobile layout must not leave the page locked
-    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
       if (e.matches && isOpen()) setMenu(false);
     });
   }
@@ -532,6 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
               api.addEventListener('viewerready', () => {
                 clearTimeout(slowTimer);
                 showModel();
+                matchTheme(api);
                 if (hasMouse && !reduceMotion) followCursor(api);
               });
             },
@@ -557,6 +621,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       };
       document.head.appendChild(script);
+    };
+
+    // The scene darkens its own edges, which only shows on the light page.
+    // Switch that off there, and put it back for the dark design.
+    const matchTheme = (api) => {
+      api.getPostProcessing((settings) => {
+        if (!settings) return;
+        let plain = false;
+        const apply = () => {
+          const light = document.documentElement.dataset.theme === 'light';
+          if (light === plain) return;
+          plain = light;
+          api.setPostProcessing({
+            vignetteEnable: light ? false : settings.vignetteEnable,
+            grainEnable: light ? false : settings.grainEnable
+          });
+        };
+        apply();
+        new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      });
     };
 
     // Turn the statue gently towards the cursor, easing instead of jumping
@@ -620,7 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================
-  // MOUSE-ONLY EFFECTS: MAGNETIC BUTTONS AND CARD TILT
+  // MOUSE-ONLY EFFECTS: MAGNETIC BUTTONS AND VELOCITY TILT
   // ==========================================================
   if (hasMouse && !reduceMotion) {
     document.querySelectorAll('.float-btn').forEach((btn) => {
@@ -633,28 +717,45 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
     });
 
+    // Velocity tilt: cards lean with the speed of the mouse and spring back when it slows
     portfolioCards.forEach((card) => {
+      const limit = (v) => Math.max(-14, Math.min(14, v));
       let frame = null;
-      let pointer = null;
+      let last = null;
+      let goalX = 0, goalY = 0; // where the mouse speed pushes the card, in degrees
+      let x = 0, y = 0, speedX = 0, speedY = 0;
+
+      const step = () => {
+        speedX = (speedX + (goalX - x) * 0.14) * 0.78;
+        speedY = (speedY + (goalY - y) * 0.14) * 0.78;
+        x += speedX;
+        y += speedY;
+        goalX *= 0.86;
+        goalY *= 0.86;
+        const still = Math.abs(x) + Math.abs(y) + Math.abs(speedX) + Math.abs(speedY) + Math.abs(goalX) + Math.abs(goalY) < 0.05;
+        if (still) {
+          frame = null;
+          card.style.transform = '';
+          card.classList.remove('is-tilting');
+          return;
+        }
+        card.style.transform = `perspective(900px) translateY(-4px) rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`;
+        frame = requestAnimationFrame(step);
+      };
 
       card.addEventListener('mousemove', (e) => {
-        pointer = e;
-        if (frame !== null) return;
-        frame = requestAnimationFrame(() => {
-          frame = null;
-          const rect = card.getBoundingClientRect();
-          const x = (pointer.clientX - rect.left) / rect.width - 0.5;
-          const y = (pointer.clientY - rect.top) / rect.height - 0.5;
-          card.style.transform = `perspective(1000px) rotateX(${y * -8}deg) rotateY(${x * 8}deg) scale3d(1.02, 1.02, 1.02)`;
-          card.style.zIndex = '10';
-        });
+        if (last) {
+          const ms = Math.max(4, e.timeStamp - last.time);
+          goalY = limit(goalY * 0.5 + ((e.clientX - last.x) / ms) * 7);
+          goalX = limit(goalX * 0.5 - ((e.clientY - last.y) / ms) * 7);
+        }
+        last = { x: e.clientX, y: e.clientY, time: e.timeStamp };
+        if (frame === null && Math.abs(goalX) + Math.abs(goalY) > 0.3) {
+          card.classList.add('is-tilting');
+          frame = requestAnimationFrame(step);
+        }
       });
-      card.addEventListener('mouseleave', () => {
-        if (frame !== null) cancelAnimationFrame(frame);
-        frame = null;
-        card.style.transform = '';
-        card.style.zIndex = '';
-      });
+      card.addEventListener('mouseleave', () => { last = null; });
     });
   }
 });
