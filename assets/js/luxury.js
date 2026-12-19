@@ -1,168 +1,294 @@
 document.addEventListener('DOMContentLoaded', () => {
   document.documentElement.classList.add('js-ready');
-  if (window.lucide) {
-    lucide.createIcons();
-  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // True only for a real mouse/trackpad. Hover effects stay off on touch screens,
+  // where an emulated mousemove would leave cards stuck mid-tilt after a tap.
+  const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // The phone number lives in index.html only: read it from the first call link
+  const phone = document.querySelector('a[href^="tel:"]').getAttribute('href').replace(/\D/g, '');
+  document.querySelectorAll('[data-phone-text]').forEach((el) => {
+    el.textContent = phone.replace(/^(\d{2})(\d{5})(\d{5})$/, '+$1 $2 $3');
+  });
 
   // ==========================================================
-  // BEFORE & AFTER COMPARISON SLIDER (LIGHTWEIGHT & SMOOTH)
+  // COMPARISON SLIDER (mouse, touch and keyboard)
   // ==========================================================
   const baContainer = document.getElementById('referenceSlider');
   if (baContainer) {
-    const afterWrapper = baContainer.querySelector('.ba-after-wrapper');
-    const afterImg = baContainer.querySelector('.ba-after-wrapper img');
     const handle = baContainer.querySelector('.ba-handle');
-    let isDown = false;
+    let position = 50;
+    let dragging = false;
 
-    function moveSlider(clientX) {
-      const rect = baContainer.getBoundingClientRect();
-      let x = clientX - rect.left;
-      if (x < 0) x = 0;
-      if (x > rect.width) x = rect.width;
-      const pct = (x / rect.width) * 100;
-      afterWrapper.style.width = pct + '%';
-      handle.style.left = pct + '%';
-      if (afterImg) afterImg.style.width = rect.width + 'px';
+    function setPosition(pct) {
+      position = Math.min(100, Math.max(0, pct));
+      baContainer.style.setProperty('--ba-pos', position + '%');
+      handle.setAttribute('aria-valuenow', String(Math.round(position)));
     }
 
-    window.addEventListener('resize', () => {
-      if (afterImg) afterImg.style.width = baContainer.getBoundingClientRect().width + 'px';
-    });
-    setTimeout(() => {
-      if (afterImg) afterImg.style.width = baContainer.getBoundingClientRect().width + 'px';
-    }, 100);
+    function moveToPointer(e) {
+      const rect = baContainer.getBoundingClientRect();
+      setPosition(((e.clientX - rect.left) / rect.width) * 100);
+    }
 
-    baContainer.addEventListener('mousedown', (e) => {
-      isDown = true;
-      moveSlider(e.clientX);
+    baContainer.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      baContainer.setPointerCapture(e.pointerId);
+      // On touch, wait for a sideways move so scrolling past doesn't shift the divider
+      if (e.pointerType === 'mouse') moveToPointer(e);
     });
-    window.addEventListener('mouseup', () => isDown = false);
-    window.addEventListener('mousemove', (e) => {
-      if (!isDown) return;
-      moveSlider(e.clientX);
+    baContainer.addEventListener('pointermove', (e) => {
+      if (dragging) moveToPointer(e);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => {
+      baContainer.addEventListener(type, () => { dragging = false; });
     });
 
-    baContainer.addEventListener('touchstart', (e) => {
-      isDown = true;
-      if (e.touches[0]) moveSlider(e.touches[0].clientX);
-    }, { passive: true });
-    window.addEventListener('touchend', () => isDown = false, { passive: true });
-    window.addEventListener('touchmove', (e) => {
-      if (!isDown || !e.touches[0]) return;
-      moveSlider(e.touches[0].clientX);
-    }, { passive: true });
+    handle.addEventListener('keydown', (e) => {
+      const targets = {
+        ArrowLeft: position - 5,
+        ArrowDown: position - 5,
+        ArrowRight: position + 5,
+        ArrowUp: position + 5,
+        Home: 0,
+        End: 100
+      };
+      if (!(e.key in targets)) return;
+      e.preventDefault();
+      setPosition(targets[e.key]);
+    });
   }
 
   // ==========================================================
-  // PORTFOLIO FILTER TABS (FIX #3: Use blue, not gold)
+  // PORTFOLIO FILTER TABS
   // ==========================================================
-  const filterButtons = document.querySelectorAll('.filter-btn, .filter-pill');
-  const portfolioItems = document.querySelectorAll('.portfolio-card, .portfolio-item-card');
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  const portfolioCards = document.querySelectorAll('.portfolio-card');
 
-  filterButtons.forEach(btn => {
+  filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filterButtons.forEach(b => {
-        b.classList.remove('active', 'border-[#3b82f6]', 'text-[#3b82f6]');
-        b.classList.add('border-white/10', 'text-[#9aa0a6]');
+      filterButtons.forEach((b) => {
+        const selected = b === btn;
+        b.classList.toggle('active', selected);
+        b.classList.toggle('border-[#3b82f6]', selected);
+        b.classList.toggle('text-[#3b82f6]', selected);
+        b.classList.toggle('border-white/10', !selected);
+        b.classList.toggle('text-[#9aa0a6]', !selected);
+        b.setAttribute('aria-pressed', String(selected));
       });
-      btn.classList.add('active', 'border-[#3b82f6]', 'text-[#3b82f6]');
-      btn.classList.remove('border-white/10', 'text-[#9aa0a6]');
 
       const filter = btn.getAttribute('data-filter');
-      portfolioItems.forEach(item => {
-        // Reset 3D Tilt state to prevent stuck inline styles when filtered
-        item.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-        item.style.zIndex = '1';
-        
-        const cat = item.getAttribute('data-category');
-        if (filter === 'all' || cat === filter) {
-          item.style.display = 'block';
-        } else {
-          item.style.display = 'none';
-        }
+      portfolioCards.forEach((card) => {
+        // Clear any tilt left over from the mouse
+        card.style.transform = '';
+        card.style.zIndex = '';
+        const visible = filter === 'all' || card.getAttribute('data-category') === filter;
+        card.style.display = visible ? '' : 'none';
       });
     });
   });
 
+  // Footer links jump to the collection with the matching filter already on
+  document.querySelectorAll('[data-show-filter]').forEach((link) => {
+    link.addEventListener('click', () => {
+      document.querySelector('.filter-btn[data-filter="' + link.dataset.showFilter + '"]').click();
+    });
+  });
+
   // ==========================================================
-  // REFERENCE CONCIERGE -> WHATSAPP LINK GENERATOR
+  // COLLECTION PHOTO VIEWER
+  // ==========================================================
+  const lightbox = document.getElementById('lightbox');
+  if (lightbox && lightbox.showModal) {
+    const part = (selector) => lightbox.querySelector(selector);
+    const photo = part('img');
+    const photoBox = part('.lightbox-photo');
+    const formCategories = {
+      religious: 'God Statues & Religious Idols',
+      events: 'Party & Wedding Entrances',
+      custom: 'Architectural Relief / Mural'
+    };
+    let current = null;
+    let autoDetails = '';
+
+    const cardInfo = (card) => {
+      const img = card.querySelector('img');
+      return {
+        src: img.getAttribute('src'),
+        alt: img.alt,
+        size: img.nextElementSibling.textContent.trim(),
+        title: card.querySelector('h3').textContent.trim(),
+        text: card.querySelector('p').textContent.trim(),
+        enquire: card.querySelector('a[href*="wa.me"]').href
+      };
+    };
+
+    const show = (card) => {
+      current = card;
+      const info = cardInfo(card);
+      photo.src = info.src;
+      photo.alt = info.alt;
+      part('.lightbox-size').textContent = info.size;
+      part('#lightboxTitle').textContent = info.title;
+      part('.lightbox-text').textContent = info.text;
+      part('.lightbox-enquire').href = info.enquire;
+    };
+
+    // Moves through the cards that the current filter shows
+    const move = (by) => {
+      const shown = [...portfolioCards].filter((card) => card.style.display !== 'none');
+      show(shown[(shown.indexOf(current) + by + shown.length) % shown.length]);
+    };
+
+    portfolioCards.forEach((card) => {
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'card-open';
+      open.setAttribute('aria-label', 'View larger: ' + card.querySelector('h3').textContent.trim());
+      open.innerHTML = '<svg aria-hidden="true" class="icon"><use href="#i-expand"/></svg>';
+      open.addEventListener('click', () => {
+        show(card);
+        lightbox.showModal();
+        document.body.style.overflow = 'hidden';
+      });
+      card.querySelector('img').parentElement.appendChild(open);
+    });
+
+    lightbox.addEventListener('close', () => { document.body.style.overflow = ''; });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.close(); // the dark area around the panel
+    });
+    lightbox.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') move(-1);
+      if (e.key === 'ArrowRight') move(1);
+    });
+    part('.lightbox-close').addEventListener('click', () => lightbox.close());
+    part('.lightbox-prev').addEventListener('click', () => move(-1));
+    part('.lightbox-next').addEventListener('click', () => move(1));
+
+    // Swipe left or right on the photo
+    let touchStart = null;
+    photoBox.addEventListener('pointerdown', (e) => {
+      touchStart = e.pointerType === 'mouse' || !e.isPrimary ? null : e.clientX;
+    });
+    photoBox.addEventListener('pointerup', (e) => {
+      if (touchStart === null) return;
+      const distance = e.clientX - touchStart;
+      touchStart = null;
+      if (Math.abs(distance) > 50) move(distance < 0 ? 1 : -1);
+    });
+    photoBox.addEventListener('pointercancel', () => { touchStart = null; });
+
+    // Fill the quote form from the design on screen
+    part('.lightbox-quote').addEventListener('click', () => {
+      const info = cardInfo(current);
+      const form = document.getElementById('conciergeForm');
+      const category = formCategories[current.dataset.category];
+      form.querySelectorAll('input[name="conciergeCategory"]').forEach((input) => {
+        input.checked = input.value === category;
+      });
+      const feet = info.size.match(/\d+/);
+      if (feet) {
+        const scale = document.getElementById('scaleSlider');
+        scale.value = feet[0];
+        scale.dispatchEvent(new Event('input'));
+      }
+      // Never overwrite something the visitor typed
+      const details = document.getElementById('projectDetails');
+      if (!details.value.trim() || details.value === autoDetails) {
+        autoDetails = 'Similar to: ' + info.title;
+        details.value = autoDetails;
+      }
+      lightbox.close();
+      document.getElementById('concierge').scrollIntoView();
+      document.getElementById('clientName').focus({ preventScroll: true });
+    });
+  }
+
+  // ==========================================================
+  // QUOTE FORM -> WHATSAPP MESSAGE
   // ==========================================================
   const conciergeForm = document.getElementById('conciergeForm');
   if (conciergeForm) {
     const scaleSlider = document.getElementById('scaleSlider');
     const scaleDisplay = document.getElementById('scaleDisplay');
+    const nameInput = document.getElementById('clientName');
+    const cityInput = document.getElementById('clientCity');
+    const detailsInput = document.getElementById('projectDetails');
+    const submitBtn = conciergeForm.querySelector('button[type="submit"]');
+    const submitLabel = submitBtn.querySelector('span');
+    const submitText = submitLabel.textContent;
+    let resetTimer = null;
 
-    if (scaleSlider && scaleDisplay) {
-      scaleSlider.addEventListener('input', (e) => {
-        scaleDisplay.textContent = e.target.value + ' Feet';
+    const scaleText = () =>
+      scaleSlider.value + (scaleSlider.value === scaleSlider.max ? '+' : '') + ' Feet';
+    const updateScale = () => {
+      scaleDisplay.textContent = scaleText();
+      scaleSlider.setAttribute('aria-valuetext', scaleText());
+    };
+    scaleSlider.addEventListener('input', updateScale);
+    updateScale(); // browsers can restore an old slider value on reload
+
+    // "required" accepts spaces, so reject blank-looking answers as well
+    const requireText = (input, message) => {
+      const check = () => input.setCustomValidity(input.value.trim() ? '' : message);
+      input.addEventListener('input', check);
+      check();
+    };
+    requireText(nameInput, 'Please enter your name.');
+    requireText(cityInput, 'Please enter your city or location.');
+
+    // Links that promise wholesale information open the form with Wholesale selected
+    document.querySelectorAll('[data-order-type="wholesale"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.getElementById('orderWholesale').checked = true;
       });
-    }
+    });
 
+    const checkedValue = (name) =>
+      conciergeForm.querySelector('input[name="' + name + '"]:checked').value;
+
+    // The browser validates first, so this only runs when every field is valid
     conciergeForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (submitBtn.classList.contains('is-sending')) return;
 
-      if (!conciergeForm.checkValidity()) {
-        conciergeForm.reportValidity();
-        return;
-      }
-
-      const category = document.querySelector('input[name="conciergeCategory"]:checked')?.value || 'Custom Project';
-      const scale = scaleSlider ? scaleSlider.value + ' Feet' : 'Not specified';
-      const orderType = document.querySelector('input[name="orderType"]:checked')?.value || 'Retail (Single Piece)';
-      const clientName = document.getElementById('clientName')?.value || 'Client';
-      const clientCity = document.getElementById('clientCity')?.value || 'Lucknow / India';
-      const details = document.getElementById('projectDetails')?.value || 'Custom reference discussion';
-
-      const waMsg = 
+      const waMsg =
         '*✨ NEW ENQUIRY — SANGAM FABRICATORS (LUCKNOW)*\n\n' +
-        '• *Client Name:* ' + clientName + '\n' +
-        '• *City:* ' + clientCity + '\n' +
-        '• *Category:* ' + category + '\n' +
-        '• *Approx Scale:* ' + scale + '\n' +
-        '• *Order Volume:* ' + orderType + '\n' +
-        '• *Requirement Details:* ' + details + '\n\n' +
+        '• *Client Name:* ' + nameInput.value.trim() + '\n' +
+        '• *City:* ' + cityInput.value.trim() + '\n' +
+        '• *Category:* ' + checkedValue('conciergeCategory') + '\n' +
+        '• *Approx Scale:* ' + scaleText() + '\n' +
+        '• *Order Volume:* ' + checkedValue('orderType') + '\n' +
+        '• *Requirement Details:* ' + (detailsInput.value.trim() || 'Custom reference discussion') + '\n\n' +
         '_I am sharing my reference photo/sketch for direct factory quotation._';
 
-      const phone = '919450000000';
       const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(waMsg);
-      
-      // Premium Submit Micro-Interaction
-      const submitBtn = conciergeForm.querySelector('button[type="submit"]');
-      const originalHTML = submitBtn.innerHTML;
-      
-      submitBtn.innerHTML = '<div style="width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite" class="mr-2"></div> <span>Generating Factory Blueprint...</span>';
-      submitBtn.style.pointerEvents = 'none';
-      
-      setTimeout(() => {
-        submitBtn.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5 text-emerald-400 mr-2"></i> <span class="text-emerald-400">Connecting to Master Artisan...</span>';
-        if (window.lucide) window.lucide.createIcons();
-        
-        setTimeout(() => {
-          // Fix popup blocker: use window.location.href on mobile to launch native WhatsApp
-          // On desktop, attempt window.open with graceful window.location fallback if blocked
-          const isMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent) || (window.innerWidth <= 768);
-          
-          if (isMobile) {
-            window.location.href = waUrl;
-          } else {
-            try {
-              const newWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
-              if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
-                window.location.href = waUrl;
-              }
-            } catch (err) {
-              window.location.href = waUrl;
-            }
-          }
-          
-          setTimeout(() => {
-            submitBtn.innerHTML = originalHTML;
-            submitBtn.style.pointerEvents = 'auto';
-            if (window.lucide) window.lucide.createIcons();
-          }, 2500);
-        }, 600);
-      }, 900);
 
+      submitBtn.classList.add('is-sending');
+      submitLabel.textContent = 'Opening WhatsApp...';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        submitBtn.classList.remove('is-sending');
+        submitLabel.textContent = submitText;
+      }, 2500);
+
+      // Open straight away: browsers block pop-ups that are opened after a delay.
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        window.location.href = waUrl;
+        return;
+      }
+      // Don't pass "noopener" here: it makes window.open return null even on success,
+      // so a blocked pop-up can't be told apart from an opened one.
+      const newWin = window.open(waUrl, '_blank');
+      if (newWin) {
+        newWin.opener = null;
+      } else {
+        window.location.href = waUrl;
+      }
     });
   }
 
@@ -170,385 +296,365 @@ document.addEventListener('DOMContentLoaded', () => {
   // SCROLL PROGRESS BAR
   // ==========================================================
   const scrollProgressBar = document.getElementById('scrollProgressBar');
-  function updateScrollProgress() {
-    if (!scrollProgressBar) return;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (docHeight <= 0) return;
-    const scrollPercent = (window.scrollY / docHeight) * 100;
-    scrollProgressBar.style.width = Math.min(100, Math.max(0, scrollPercent)) + '%';
+  if (scrollProgressBar) {
+    let queued = false;
+    const draw = () => {
+      queued = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      scrollProgressBar.style.transform = 'scaleX(' + progress + ')';
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(draw);
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    draw();
   }
-  window.addEventListener('scroll', updateScrollProgress, { passive: true });
-  updateScrollProgress();
 
   // ==========================================================
-  // SCROLL REVEAL INTERSECTION OBSERVER
+  // NAVIGATION HIGHLIGHT: FOLLOW THE SECTION ON SCREEN
   // ==========================================================
-  const revealElements = document.querySelectorAll(
-    '.reveal-init, .portfolio-card, #referenceSlider, .material-cell, .identity-left, .identity-stats, .call-card, .scroll-reveal'
-  );
-
-  const revealObserver = new IntersectionObserver((entries) => {
+  const navLinks = document.querySelectorAll('.nav-link-item, .mobile-nav-link');
+  // Sections without their own link light up the closest one
+  const sectionToLink = {
+    heroMuseum: '#heroMuseum',
+    portfolio: '#portfolio',
+    'reference-lab': '#reference-lab',
+    material: '#reference-lab',
+    wholesale: '#wholesale',
+    faq: '#faq',
+    concierge: '#concierge',
+    atelierFinale: '#concierge'
+  };
+  const navObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('revealed');
-      }
+      if (!entry.isIntersecting) return;
+      const href = sectionToLink[entry.target.id];
+      navLinks.forEach((link) => {
+        const current = link.getAttribute('href') === href;
+        link.classList.toggle('active', current);
+        if (current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
     });
-  }, {
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+  }, { rootMargin: '-40% 0px -59% 0px' }); // a thin line 40% down the screen
+  Object.keys(sectionToLink).forEach((id) => {
+    const section = document.getElementById(id);
+    if (section) navObserver.observe(section);
   });
 
-  revealElements.forEach((el) => revealObserver.observe(el));
+  // ==========================================================
+  // SCROLL REVEAL
+  // ==========================================================
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('revealed');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal-init, .scroll-reveal').forEach((el) => revealObserver.observe(el));
 
   // ==========================================================
-  // END-OF-PAGE GRAND ATELIER FINALE ANIMATION
-  // (Cinematic Portal Expansion & Starlight Particles)
+  // FINALE: PORTAL AND STARLIGHT PARTICLES
   // ==========================================================
   const atelierFinale = document.getElementById('atelierFinale');
-  const finalePortal = document.getElementById('finalePortal');
-  const finaleSculpture = document.getElementById('finaleSculpture');
   const finaleCanvas = document.getElementById('finaleCanvas');
-
-  let finaleParticlesRunning = false;
-  let particleAnimId = null;
 
   if (finaleCanvas && atelierFinale) {
     const ctx = finaleCanvas.getContext('2d');
-    let width = (finaleCanvas.width = atelierFinale.offsetWidth);
-    let height = (finaleCanvas.height = atelierFinale.offsetHeight);
+    let width = 0;
+    let height = 0;
+    let frameId = null;
 
-    window.addEventListener('resize', () => {
-      width = finaleCanvas.width = atelierFinale.offsetWidth;
-      height = finaleCanvas.height = atelierFinale.offsetHeight;
-    });
+    // Draw each glowing dot once and reuse it; canvas shadows are slow on phones
+    const makeGlow = (rgb) => {
+      const dot = document.createElement('canvas');
+      dot.width = dot.height = 32;
+      const c = dot.getContext('2d');
+      const g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, 'rgba(' + rgb + ', 1)');
+      g.addColorStop(0.2, 'rgba(' + rgb + ', 0.9)');
+      g.addColorStop(0.35, 'rgba(59, 130, 246, 0.35)');
+      g.addColorStop(1, 'rgba(59, 130, 246, 0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, 32, 32);
+      return dot;
+    };
+    const glows = [makeGlow('59, 130, 246'), makeGlow('255, 255, 255')];
 
-    // FIX #11: Generate 50 ambient luminous BLUE starlight particles (was gold)
-    const particles = [];
-    for (let i = 0; i < 50; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 2 + 0.6,
-        alpha: Math.random() * 0.7 + 0.2,
-        speedY: Math.random() * 0.45 + 0.15,
-        speedX: (Math.random() - 0.5) * 0.25,
-        color: Math.random() > 0.4 ? 'rgba(59, 130, 246,' : 'rgba(255, 255, 255,'
-      });
-    }
+    const count = window.innerWidth < 768 ? 28 : 50;
+    const particles = Array.from({ length: count }, () => ({
+      x: Math.random(), // position as a fraction of the section, so resizing is safe
+      y: Math.random(),
+      size: (Math.random() * 2 + 0.6) * 7,
+      alpha: Math.random() * 0.7 + 0.2,
+      speedY: Math.random() * 0.45 + 0.15,
+      speedX: (Math.random() - 0.5) * 0.25,
+      glow: glows[Math.random() > 0.4 ? 0 : 1]
+    }));
 
-    function renderParticles() {
+    const drawParticles = () => {
       ctx.clearRect(0, 0, width, height);
       particles.forEach((p) => {
-        p.y -= p.speedY;
-        p.x += p.speedX;
-
-        if (p.y < 0) p.y = height;
-        if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color + p.alpha + ')';
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = '#3b82f6';
-        ctx.fill();
+        ctx.globalAlpha = p.alpha;
+        ctx.drawImage(p.glow, p.x * width - p.size / 2, p.y * height - p.size / 2, p.size, p.size);
       });
+    };
 
-      if (finaleParticlesRunning) {
-        particleAnimId = requestAnimationFrame(renderParticles);
+    let last = 0;
+    const animate = (now) => {
+      // Same speed on 60Hz and 120Hz screens
+      const step = last ? Math.min(3, (now - last) / 16.67) : 1;
+      last = now;
+      particles.forEach((p) => {
+        p.y -= (p.speedY * step) / height;
+        p.x += (p.speedX * step) / width;
+        if (p.y < 0) p.y = 1;
+        if (p.x < 0) p.x = 1;
+        if (p.x > 1) p.x = 0;
+      });
+      drawParticles();
+      frameId = requestAnimationFrame(animate);
+    };
+
+    new ResizeObserver(() => {
+      width = finaleCanvas.width = atelierFinale.offsetWidth;
+      height = finaleCanvas.height = atelierFinale.offsetHeight;
+      drawParticles();
+    }).observe(atelierFinale);
+
+    new IntersectionObserver((entries) => {
+      const onScreen = entries[entries.length - 1].isIntersecting;
+      atelierFinale.classList.toggle('on-screen', onScreen);
+      if (onScreen && frameId === null && !reduceMotion) {
+        last = 0;
+        frameId = requestAnimationFrame(animate);
+      } else if (!onScreen && frameId !== null) {
+        cancelAnimationFrame(frameId);
+        frameId = null;
       }
-    }
-
-    const finaleObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          if (finalePortal) finalePortal.classList.add('active');
-          if (finaleSculpture) finaleSculpture.classList.add('active');
-          if (!finaleParticlesRunning) {
-            finaleParticlesRunning = true;
-            renderParticles();
-          }
-        } else {
-          finaleParticlesRunning = false;
-          if (particleAnimId) cancelAnimationFrame(particleAnimId);
-        }
-      });
-    }, {
-      threshold: 0.15
-    });
-
-    finaleObserver.observe(atelierFinale);
+    }, { threshold: 0.05 }).observe(atelierFinale);
   }
 
   // ==========================================================
-  // BACK TO TOP SMOOTH GLIDE (FIX #2: removed setSlide call)
+  // BACK TO TOP
   // ==========================================================
   const backToTopBtn = document.getElementById('backToTopBtn');
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   }
 
   // ==========================================================
-  // MOBILE HAMBURGER MENU (FIX #15)
+  // MOBILE MENU
   // ==========================================================
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
   const mobileMenuClose = document.getElementById('mobileMenuClose');
-  const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
 
-  if (mobileMenuBtn && mobileMenuOverlay) {
+  if (mobileMenuBtn && mobileMenuOverlay && mobileMenuClose) {
+    // While the menu is open, nothing behind it can be focused or clicked
+    const behindMenu = document.querySelectorAll('.lourve-header, main, footer, .floating-actions-dock');
+    const isOpen = () => mobileMenuOverlay.classList.contains('active');
+
+    const setMenu = (open) => {
+      mobileMenuOverlay.classList.toggle('active', open);
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      behindMenu.forEach((el) => { el.inert = open; });
+    };
+    const closeAndReturnFocus = () => {
+      setMenu(false);
+      mobileMenuBtn.focus({ preventScroll: true });
+    };
+
     mobileMenuBtn.addEventListener('click', () => {
-      mobileMenuOverlay.classList.add('active');
-      document.body.style.overflow = 'hidden';
+      setMenu(true);
+      mobileMenuClose.focus({ preventScroll: true });
     });
-
-    function closeMenu() {
-      mobileMenuOverlay.classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    if (mobileMenuClose) mobileMenuClose.addEventListener('click', closeMenu);
-
-    mobileNavLinks.forEach(link => {
-      link.addEventListener('click', closeMenu);
-    });
-
-    // Close on backdrop click
+    mobileMenuClose.addEventListener('click', closeAndReturnFocus);
     mobileMenuOverlay.addEventListener('click', (e) => {
-      if (e.target === mobileMenuOverlay) closeMenu();
+      if (e.target === mobileMenuOverlay) closeAndReturnFocus();
+      else if (e.target.closest('.mobile-nav-link')) setMenu(false);
     });
-
-    // Close on Escape key
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileMenuOverlay.classList.contains('active')) closeMenu();
+      if (e.key === 'Escape' && isOpen()) closeAndReturnFocus();
     });
-
-    // Reset scroll lock if resized or rotated to desktop viewport
-    window.addEventListener('resize', () => {
-      if (window.innerWidth >= 768 && mobileMenuOverlay.classList.contains('active')) {
-        closeMenu();
-      }
+    // Rotating or widening past the mobile layout must not leave the page locked
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+      if (e.matches && isOpen()) setMenu(false);
     });
   }
 
   // ==========================================================
-  // SKETCHFAB TRUE 3D CURSOR TRACKING (WITH RESILIENT TIMEOUT & FALLBACK)
+  // HERO 3D MODEL (SKETCHFAB) WITH IMAGE FALLBACK
   // ==========================================================
+  const heroStage = document.getElementById('heroMuseum');
   const apiFrame = document.getElementById('api-frame');
   const loadingSkeleton = document.getElementById('model-loading');
   const fallbackVisual = document.getElementById('model-fallback');
-  let modelLoaded = false;
 
-  function showModelFallback() {
-    if (modelLoaded) return;
-    if (loadingSkeleton) {
-      loadingSkeleton.style.transition = 'opacity 0.6s ease';
-      loadingSkeleton.style.opacity = '0';
-      setTimeout(() => {
-        loadingSkeleton.style.display = 'none';
-      }, 600);
-    }
-    if (apiFrame) {
-      apiFrame.style.display = 'none';
-    }
-    if (fallbackVisual) {
-      fallbackVisual.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        fallbackVisual.classList.remove('opacity-0');
-        fallbackVisual.classList.add('opacity-100');
-      });
-    }
-  }
+  if (heroStage && apiFrame && loadingSkeleton && fallbackVisual) {
+    const showFallback = () => {
+      loadingSkeleton.classList.add('is-hidden');
+      fallbackVisual.classList.add('is-visible');
+    };
+    const showModel = () => {
+      loadingSkeleton.classList.add('is-hidden');
+      fallbackVisual.classList.remove('is-visible');
+      apiFrame.classList.add('is-visible');
+    };
 
-  // Fallback safety timeout (triggers if 3D model takes longer than 7 seconds or hangs)
-  const modelTimeout = setTimeout(() => {
-    if (!modelLoaded) {
-      showModelFallback();
-    }
-  }, 7000);
+    // If the model is slow, show the photo. The model keeps loading and takes
+    // over when it's ready. The wait starts now, not after the page has loaded.
+    const slowTimer = setTimeout(showFallback, 5000);
+    const fail = () => {
+      clearTimeout(slowTimer);
+      showFallback();
+    };
 
-  function initSketchfab() {
-    if (!apiFrame || !window.Sketchfab) return false;
+    const startModel = () => {
 
-    try {
-      const client = new Sketchfab('1.12.1', apiFrame);
-      const uid = '46f25917718e48338536689c48b160d5';
-
-      client.init(uid, {
-        success: function onSuccess(api) {
-          api.start();
-          api.addEventListener('viewerready', function() {
-            modelLoaded = true;
-            clearTimeout(modelTimeout);
-
-            // Hide loading skeleton & reveal iframe
-            if (loadingSkeleton) {
-              loadingSkeleton.style.transition = 'opacity 0.5s ease';
-              loadingSkeleton.style.opacity = '0';
-              setTimeout(() => {
-                loadingSkeleton.style.display = 'none';
-              }, 500);
-            }
-            if (apiFrame) {
-              apiFrame.classList.remove('opacity-0', 'blur-sm');
-              apiFrame.classList.add('opacity-100', 'blur-0');
-            }
-            
-            let target = [0, 0, 0];
-            let originalEye = [0, -10, 0];
-            
-            api.getCameraLookAt(function(err, camera) {
-              if (!err) {
-                target = camera.target;
-                originalEye = camera.position;
-              }
-              
-              const dx = originalEye[0] - target[0];
-              const dy = originalEye[1] - target[1];
-              const dz = originalEye[2] - target[2];
-              
-              const distance = Math.sqrt(dx*dx + dy*dy + dz*dz);
-              const baseTheta = Math.atan2(dy, dx);
-              const basePhi = Math.acos(dz / distance);
-
-              // Single mousemove listener with rAF throttle (no leak)
-              let ticking = false;
-              let mouseX = 0;
-              let mouseY = 0;
-
-              function updateCamera() {
-                const maxThetaOffset = 0.6;
-                const maxPhiOffset = 0.3;
-
-                const newTheta = baseTheta + (-mouseX * maxThetaOffset);
-                
-                let newPhi = basePhi + (-mouseY * maxPhiOffset);
-                newPhi = Math.max(0.1, Math.min(Math.PI - 0.1, newPhi));
-
-                const newEyeX = target[0] + distance * Math.sin(newPhi) * Math.cos(newTheta);
-                const newEyeY = target[1] + distance * Math.sin(newPhi) * Math.sin(newTheta);
-                const newEyeZ = target[2] + distance * Math.cos(newPhi);
-
-                api.setCameraLookAt([newEyeX, newEyeY, newEyeZ], target, 0);
-                ticking = false;
-              }
-
-              document.addEventListener('mousemove', (e) => {
-                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-                mouseY = (e.clientY / window.innerHeight) * 2 - 1;
-                
-                if (!ticking) {
-                  window.requestAnimationFrame(updateCamera);
-                  ticking = true;
-                }
+      const script = document.createElement('script');
+      script.src = 'https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js';
+      script.onerror = fail;
+      script.onload = () => {
+        try {
+          new Sketchfab('1.12.1', apiFrame).init('46f25917718e48338536689c48b160d5', {
+            success: (api) => {
+              api.start();
+              api.addEventListener('viewerready', () => {
+                clearTimeout(slowTimer);
+                showModel();
+                if (hasMouse && !reduceMotion) followCursor(api);
               });
-            });
+            },
+            error: fail,
+            autostart: 1,
+            transparent: 1,
+            ui_hint: 0,
+            ui_infos: 0,
+            ui_watermark_link: 0,
+            ui_watermark: 0,
+            ui_theme: 'dark',
+            ui_stop: 0,
+            ui_controls: 0,
+            ui_help: 0,
+            orbit_constraint_pan: 1,
+            scrollwheel: 0,
+            orbit_constraint_zoom_in: 0.4,
+            orbit_constraint_zoom_out: 0.4
           });
-        },
-        error: function onError() {
-          console.error('Sketchfab API error');
-          clearTimeout(modelTimeout);
-          showModelFallback();
-        },
-        autostart: 1,
-        transparent: 1,
-        ui_infos: 0,
-        ui_watermark_link: 0,
-        ui_watermark: 0,
-        ui_theme: 'dark',
-        ui_stop: 0,
-        ui_controls: 0,
-        ui_help: 0,
-        orbit_constraint_pan: 1,
-        scrollwheel: 0,
-        orbit_constraint_zoom_in: 0.4,
-        orbit_constraint_zoom_out: 0.4
-      });
-      return true;
-    } catch (err) {
-      console.warn('Sketchfab initialization exception:', err);
-      clearTimeout(modelTimeout);
-      showModelFallback();
-      return false;
-    }
-  }
-
-  if (apiFrame) {
-    if (window.Sketchfab) {
-      initSketchfab();
-    } else {
-      let attempts = 0;
-      const pollInterval = setInterval(() => {
-        attempts++;
-        if (window.Sketchfab) {
-          clearInterval(pollInterval);
-          initSketchfab();
-        } else if (attempts >= 14) { // 7 seconds (14 * 500ms)
-          clearInterval(pollInterval);
-          showModelFallback();
+        } catch (err) {
+          console.warn('Sketchfab could not start:', err);
+          fail();
         }
-      }, 500);
+      };
+      document.head.appendChild(script);
+    };
+
+    // Turn the statue gently towards the cursor, easing instead of jumping
+    const followCursor = (api) => {
+      api.getCameraLookAt((err, camera) => {
+        if (err) return;
+        const target = camera.target;
+        const [dx, dy, dz] = camera.position.map((v, i) => v - target[i]);
+        const distance = Math.hypot(dx, dy, dz);
+        const baseTheta = Math.atan2(dy, dx);
+        const basePhi = Math.acos(dz / distance);
+
+        let goalX = 0;
+        let goalY = 0;
+        let x = 0;
+        let y = 0;
+        let running = false;
+        let heroVisible = true;
+
+        const step = () => {
+          x += (goalX - x) * 0.12;
+          y += (goalY - y) * 0.12;
+          const theta = baseTheta - x * 0.6;
+          const phi = Math.max(0.1, Math.min(Math.PI - 0.1, basePhi - y * 0.3));
+          api.setCameraLookAt([
+            target[0] + distance * Math.sin(phi) * Math.cos(theta),
+            target[1] + distance * Math.sin(phi) * Math.sin(theta),
+            target[2] + distance * Math.cos(phi)
+          ], target, 0);
+
+          const settled = Math.abs(goalX - x) < 0.002 && Math.abs(goalY - y) < 0.002;
+          running = heroVisible && !settled;
+          if (running) requestAnimationFrame(step);
+        };
+
+        // No 3D work while the hero is scrolled out of view
+        new IntersectionObserver((entries) => {
+          heroVisible = entries[entries.length - 1].isIntersecting;
+        }).observe(heroStage);
+
+        document.addEventListener('mousemove', (e) => {
+          if (!heroVisible) return;
+          goalX = (e.clientX / window.innerWidth) * 2 - 1;
+          goalY = (e.clientY / window.innerHeight) * 2 - 1;
+          if (!running) {
+            running = true;
+            requestAnimationFrame(step);
+          }
+        }, { passive: true });
+      });
+    };
+
+    // Respect data-saver mode; otherwise load the model after the page itself
+    if (navigator.connection && navigator.connection.saveData) {
+      fail();
+    } else if (document.readyState === 'complete') {
+      startModel();
+    } else {
+      window.addEventListener('load', startModel, { once: true });
     }
   }
 
+  // ==========================================================
+  // MOUSE-ONLY EFFECTS: MAGNETIC BUTTONS AND CARD TILT
+  // ==========================================================
+  if (hasMouse && !reduceMotion) {
+    document.querySelectorAll('.float-btn').forEach((btn) => {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px) scale(1.06)`;
+      });
+      btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+    });
 
-  // ==========================================================
-  // MAGNETIC FLOATING BUTTONS (PRO UX)
-  // ==========================================================
-  const floatBtns = document.querySelectorAll('.float-btn');
-  floatBtns.forEach(btn => {
-    btn.addEventListener('mousemove', (e) => {
-      const rect = btn.getBoundingClientRect();
-      const h = rect.width / 2;
-      const x = e.clientX - rect.left - h;
-      const y = e.clientY - rect.top - h;
-      
-      // Pull button slightly towards mouse
-      btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px) scale(1.06)`;
-    });
-    
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = 'translate(0px, 0px) scale(1)';
-    });
-  });
+    portfolioCards.forEach((card) => {
+      let frame = null;
+      let pointer = null;
 
-  // ==========================================================
-  // PREMIUM 3D TILT EFFECT FOR PORTFOLIO CARDS (AWWWARDS STYLE)
-  // ==========================================================
-  const cards = document.querySelectorAll('.portfolio-card');
-  
-  cards.forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left; // x position within the element
-      const y = e.clientY - rect.top;  // y position within the element
-      
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      
-      const rotateX = ((y - centerY) / centerY) * -8; // Max rotation 8deg
-      const rotateY = ((x - centerX) / centerX) * 8;
-      
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-      card.style.transition = 'none';
-      card.style.zIndex = '10';
+      card.addEventListener('mousemove', (e) => {
+        pointer = e;
+        if (frame !== null) return;
+        frame = requestAnimationFrame(() => {
+          frame = null;
+          const rect = card.getBoundingClientRect();
+          const x = (pointer.clientX - rect.left) / rect.width - 0.5;
+          const y = (pointer.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(1000px) rotateX(${y * -8}deg) rotateY(${x * 8}deg) scale3d(1.02, 1.02, 1.02)`;
+          card.style.zIndex = '10';
+        });
+      });
+      card.addEventListener('mouseleave', () => {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        card.style.transform = '';
+        card.style.zIndex = '';
+      });
     });
-    
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-      card.style.transition = 'transform 0.5s cubic-bezier(0.23, 1, 0.32, 1)';
-      card.style.zIndex = '1';
-    });
-    
-    card.addEventListener('mouseenter', () => {
-      card.style.transition = 'transform 0.1s cubic-bezier(0.23, 1, 0.32, 1)';
-    });
-  });
-
-}); // end DOMContentLoaded
+  }
+});

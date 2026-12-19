@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, follow">
   
   <!-- Security Meta Tags -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#020204">
   
@@ -16,39 +16,14 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/site.webmanifest">
   
-  <!-- Font Preloads (Performance) -->
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" as="style">
-  
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            dark: '#020204',
-          },
-          fontFamily: {
-            sans: ['Space Grotesk', 'sans-serif'],
-            serif: ['Cormorant Garamond', 'serif'],
-            display: ['Cinzel', 'serif'],
-            mono: ['Space Grotesk', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
-  
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@0.263.1"></script>
-
   <!-- Custom CSS -->
   <link rel="stylesheet" href="/assets/css/luxury.css">
+  <link rel="stylesheet" href="/assets/css/tailwind.css">
   
   <style>
     .error-glow {
@@ -56,34 +31,40 @@
     }
   </style>
 
-  <!-- Google Analytics (GA4) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <!-- Google Analytics (GA4): put the real measurement ID here; nothing loads until then -->
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-XXXXXXXXXX');
+    (function () {
+      var GA_ID = 'G-XXXXXXXXXX';
+      if (GA_ID.indexOf('XXXX') !== -1) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', GA_ID);
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+      document.head.appendChild(s);
+    })();
   </script>
 </head>
-<body class="bg-dark text-white font-sans antialiased overflow-hidden h-screen flex flex-col items-center justify-center relative">
+<body class="bg-[#020204] text-white font-mono antialiased min-h-screen flex flex-col items-center justify-center relative">
   
   <!-- Background Ambient Glow -->
-  <div class="absolute inset-0 pointer-events-none z-0 flex items-center justify-center">
+  <div class="absolute inset-0 overflow-hidden pointer-events-none z-0 flex items-center justify-center">
     <div class="w-[300px] h-[300px] sm:w-[600px] sm:h-[600px] bg-[#3b82f6] rounded-full blur-[120px] sm:blur-[150px] opacity-[0.08]"></div>
   </div>
 
   <!-- Minimalist Header / Brand -->
   <a href="/" class="absolute top-8 left-8 sm:top-12 sm:left-12 z-20 flex items-center gap-3 group">
     <div class="w-10 h-10 border border-white/10 flex items-center justify-center rounded-sm bg-black/50 group-hover:border-[#3b82f6] transition-colors">
-      <span class="font-serif text-[#3b82f6] font-bold text-xl">S</span>
+      <span class="font-editorial text-[#3b82f6] font-bold text-xl">S</span>
     </div>
     <span class="font-display font-bold text-sm tracking-widest uppercase text-white group-hover:text-[#3b82f6] transition-colors hidden sm:block">Sangam Fabricators</span>
   </a>
 
   <!-- 404 Content -->
   <div class="relative z-10 text-center px-6 mt-[-5vh]">
-    <h1 class="font-serif text-8xl md:text-[12rem] leading-none font-light error-glow text-white mb-2 md:mb-4">404</h1>
+    <h1 class="font-editorial text-8xl md:text-[12rem] leading-none font-light error-glow text-white mb-2 md:mb-4">404</h1>
     <span class="font-mono text-[10px] md:text-xs uppercase tracking-[0.4em] text-[#3b82f6] block mb-6">// PAGE NOT FOUND</span>
     
     <p class="text-[#9aa0a6] text-sm md:text-base font-light max-w-md mx-auto mb-10 leading-relaxed">
@@ -91,13 +72,10 @@
     </p>
     
     <a href="/" class="inline-flex items-center gap-3 px-8 py-4 border border-white/20 rounded-full text-[10px] md:text-xs font-mono uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300">
-      <i aria-hidden="true" data-lucide="arrow-left" class="w-4 h-4"></i>
+      <svg aria-hidden="true" class="icon w-4 h-4" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
       Return to Workshop
     </a>
   </div>
 
-  <script>
-    lucide.createIcons();
-  </script>
 </body>
 </html>

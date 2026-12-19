@@ -1,76 +1,45 @@
-# FibreCraft — Fibre Manufacturing Business Website
+# Sangam Fabricators
 
-A modern business website for a fibre manufacturing and design factory that specializes in creating custom fibre products, including God statues, decorative gates, party entrances, portraits, sculptures, and other artistic structures.
+Website for a fibre and resin workshop in Lucknow that makes god statues, wedding and event gates, portraits and wall reliefs to order. One static page, no database and no backend: enquiries open a pre-filled WhatsApp chat.
 
-## 📌 About the Project
+## Files
 
-This project is a professional website developed for a factory owner and his manufacturing business.
+| Path | What it is |
+| --- | --- |
+| `index.html` | The whole site |
+| `404.html` | Page-not-found screen |
+| `assets/css/luxury.css` | Custom styles |
+| `assets/css/tailwind.css` | Generated Tailwind utilities, don't edit by hand |
+| `assets/js/luxury.js` | Filters, photo viewer, slider, quote form, 3D model |
+| `assets/images/` | Photos in two sizes, share image, app icons |
+| `tailwind.config.js`, `tailwind.input.css` | Only used to regenerate `tailwind.css` |
+| `vercel.json`, `vercel-build.sh` | Vercel settings and build |
 
-The factory designs and builds a wide variety of products using fibre-reinforced materials, combining creativity, craftsmanship, and durable construction.
+## Before going live
 
-The website provides the business with a professional online presence and allows potential customers to explore the factory's work, learn about its products, and get in touch for custom orders and enquiries.
+1. **Phone number:** replace every `919450000000` in `index.html` with the real number (country code first, no spaces). The quote form and the number shown on the page follow automatically.
+2. **Google Analytics (optional):** replace `G-XXXXXXXXXX` in `index.html` and `404.html`. Nothing loads until then.
 
-## ✨ Products & Services
+## Deploying on Vercel
 
-The factory creates a variety of custom fibre products, including:
+1. Push this repository to GitHub.
+2. On [vercel.com/new](https://vercel.com/new), import the repository and press **Deploy**. `vercel.json` already holds every setting.
 
-- 🛕 God Statues & Religious Idols
-- 🚪 Decorative Gates & Entrances
-- 🎉 Party & Event Entrances
-- 🖼️ Fibre Portraits
-- 🎨 Custom Sculptures
-- 🏛️ Large-Scale Fibre Structures
-- 🔧 Custom Fibre Designs
-- 📐 Made-to-Order Products
+Each later push to `main` updates the site. The build writes the project's real address into the share previews and sitemap, including after you add a custom domain (redeploy once after adding it).
 
-Customers can request customised designs based on their requirements, dimensions, theme, and intended use.
+Vercel's free Hobby plan is for personal, non-commercial use under its [terms](https://vercel.com/legal/terms). A live business site needs the Pro plan, or a host whose free plan allows business use.
 
-## 🎯 Website Goals
+## Changing things
 
-The main goals of the website are:
+**Preview locally:** `python -m http.server 8000`, then open http://localhost:8000.
 
-- Showcase the factory's craftsmanship and completed projects.
-- Present the available products and services.
-- Build trust with potential customers.
-- Provide a professional digital identity for the business.
-- Make it easy for customers to enquire about products.
-- Showcase previous work through a visual gallery.
-- Generate leads and custom-order enquiries.
+**New photos:** save each one as WebP at 640px and 1024px wide, named like `ganesha_statue-640.webp` and `ganesha_statue-1024.webp`.
 
-## 🖥️ Website Sections
+**New Tailwind classes:** `tailwind.css` only contains classes already in use. After adding one, rebuild it (needs [Node.js](https://nodejs.org)):
 
-### Home
-
-An attractive landing page introducing the business, highlighting featured products, completed projects, and providing clear calls-to-action for customers.
-
-### About Us
-
-Information about the factory, its experience, craftsmanship, capabilities, and approach to custom manufacturing.
-
-### Products
-
-A collection of the different fibre products manufactured by the factory, organised into categories for easy browsing.
-
-### Gallery
-
-A visual showcase of completed projects, including statues, gates, entrances, portraits, sculptures, and other custom fibre work.
-
-### Custom Orders
-
-Information about the customisation process and how customers can request products based on their specific requirements.
-
-### Contact & Instant Lead Actions
-
-- **Fixed 3D Floating Action Dock**: Fixed circular buttons on every page (bottom-right) with tactile 3D depth, bevel highlights, and dynamic shadows for instant phone dialing and WhatsApp chat/reference upload.
-- **Reference Concierge Lead Generator**: Interactive multi-step estimator that compiles user project specs directly into WhatsApp message threads with zero database storage.
-
-## 🛠️ Architecture & Tech Stack
-
-- **Architecture**: 100% Client-side Frontend / Standalone Static Platform (No database, no backend server overhead, zero maintenance).
-- **Core Technologies**: HTML5, Modern Vanilla JavaScript (ES6+).
-- **Styling**: Tailwind CSS + Custom High-End Atelier CSS (`assets/css/luxury.css`).
-- **Motion & Smooth Inertia**: GSAP 3 (GreenSock), ScrollTrigger, and Lenis Inertial Scroll.
-- **Icons**: Lucide Icons.
+```
+npx tailwindcss@3.4.17 -i tailwind.input.css -o assets/css/tailwind.css --minify
+```
 
 ## Author
 
