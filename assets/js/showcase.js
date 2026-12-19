@@ -367,6 +367,10 @@ document.addEventListener('DOMContentLoaded', () => {
     row.append(make('dt', '', label), value);
     facts.append(row);
   };
+  if (text(info.owner)) {
+    addFact('Owner', text(info.owner));
+    $$('[data-owner]').forEach((el) => { el.textContent = text(info.owner); });
+  }
   if (text(info.address)) addFact('Workshop', text(info.address), ...(link(info.mapLink) ? [makeLink(link(info.mapLink), 'Open in Google Maps')] : []));
   if (status) {
     addFact('Hours', status.hours);
@@ -390,6 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (text(info.address)) data.address.streetAddress = text(info.address).replace(/\s*\n\s*/g, ', ');
     if (link(info.mapLink)) data.hasMap = link(info.mapLink);
     if (text(info.since)) data.foundingDate = text(info.since);
+    if (text(info.owner)) data.founder = { '@type': 'Person', name: text(info.owner) };
     schema.textContent = JSON.stringify(data);
   }
 });

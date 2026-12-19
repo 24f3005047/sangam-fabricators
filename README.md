@@ -14,7 +14,7 @@ Website for a fibre and resin workshop in Lucknow that makes god statues, weddin
 | `assets/css/tailwind.css` | Generated Tailwind utilities, don't edit by hand |
 | `assets/css/showcase.css` | Real-size viewer, sketch-to-statue scene, workshop section |
 | `assets/css/motion.css` | Opening screen, pen drawing and layered view |
-| `assets/js/business.js` | **Your details:** phone, address, hours, GST, reviews, workshop photos |
+| `assets/js/business.js` | **Your details:** phone, owner, address, hours, GST, reviews, workshop photos |
 | `assets/js/luxury.js` | Filters, photo viewer, slider, quote form, 3D model |
 | `assets/js/interactions.js` | Theme switch, saved designs, magnetic and hold buttons |
 | `assets/js/showcase.js` | Real-size viewer, sketch-to-statue scene, shows what is in `business.js` |
@@ -28,7 +28,7 @@ Website for a fibre and resin workshop in Lucknow that makes god statues, weddin
 
 ## Before going live
 
-1. **Your details:** fill in `assets/js/business.js`, starting with `phone`. Until then the site shows a placeholder number and enquiries won't reach you. Every call and WhatsApp button uses the number you enter. Address, hours, GST, reviews and workshop photos appear on the page once you add them and stay hidden while empty. For visitors without JavaScript, also replace `919450000000` in `index.html`.
+1. **Your details:** `assets/js/business.js` has the phone, owner, address and starting year. Opening hours, GST number, Google Maps link, reviews and workshop photos are still empty; each one appears on the page once you add it. Every call and WhatsApp button uses the number in this file. If any of these change, also change the copy in `index.html`, which is there for Google and for visitors without JavaScript.
 2. **Google Analytics (optional):** replace `G-XXXXXXXXXX` in `index.html` and `404.html`. Nothing loads until then.
 
 ## Deploying on Vercel
