@@ -6,7 +6,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // where an emulated mousemove would leave cards stuck mid-tilt after a tap.
   const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // The phone number lives in index.html only: read it from the first call link
+  // A number set in business.js replaces the one in index.html on every call and WhatsApp link
+  const ownNumber = String((window.SANGAM || {}).phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(\d{10})$/, '91$1');
+  if (/^\d{11,15}$/.test(ownNumber)) {
+    document.querySelectorAll('a[href^="tel:"]').forEach((link) => { link.href = 'tel:+' + ownNumber; });
+    document.querySelectorAll('a[href^="https://wa.me/"]').forEach((link) => {
+      link.href = link.getAttribute('href').replace(/wa\.me\/\d+/, 'wa.me/' + ownNumber);
+    });
+  }
+
+  // Everything else on the page reads the number from the first call link
   const phone = document.querySelector('a[href^="tel:"]').getAttribute('href').replace(/\D/g, '');
   document.querySelectorAll('[data-phone-text]').forEach((el) => {
     el.textContent = phone.replace(/^(\d{2})(\d{5})(\d{5})$/, '+$1 $2 $3');
@@ -150,6 +159,37 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================
+  // FILL THE QUOTE FORM FROM A DESIGN (photo viewer, real-size viewer)
+  // ==========================================================
+  const formCategories = {
+    religious: 'God Statues & Religious Idols',
+    events: 'Party & Wedding Entrances',
+    custom: 'Architectural Relief / Mural'
+  };
+  let autoDetails = '';
+  document.addEventListener('quote:fill', (e) => {
+    const { category, feet, title } = e.detail;
+    const form = document.getElementById('conciergeForm');
+    form.querySelectorAll('input[name="conciergeCategory"]').forEach((input) => {
+      input.checked = input.value === formCategories[category];
+    });
+    if (feet) {
+      const scale = document.getElementById('scaleSlider');
+      scale.value = feet;
+      scale.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    // Never overwrite something the visitor typed
+    const details = document.getElementById('projectDetails');
+    if (!details.value.trim() || details.value === autoDetails) {
+      autoDetails = 'Similar to: ' + title;
+      details.value = autoDetails;
+    }
+    form.dispatchEvent(new Event('input'));
+    document.getElementById('concierge').scrollIntoView();
+    document.getElementById('clientName').focus({ preventScroll: true });
+  });
+
+  // ==========================================================
   // COLLECTION PHOTO VIEWER
   // ==========================================================
   const lightbox = document.getElementById('lightbox');
@@ -157,13 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const part = (selector) => lightbox.querySelector(selector);
     const photo = part('img');
     const photoBox = part('.lightbox-photo');
-    const formCategories = {
-      religious: 'God Statues & Religious Idols',
-      events: 'Party & Wedding Entrances',
-      custom: 'Architectural Relief / Mural'
-    };
     let current = null;
-    let autoDetails = '';
 
     const cardInfo = (card) => {
       const img = card.querySelector('img');
@@ -186,6 +220,31 @@ document.addEventListener('DOMContentLoaded', () => {
       part('#lightboxTitle').textContent = info.title;
       part('.lightbox-text').textContent = info.text;
       part('.lightbox-enquire').href = info.enquire;
+      history.replaceState(history.state, '', '#design-' + card.dataset.cutout); // so the address can be shared
+    };
+
+    const openNow = (card) => {
+      show(card);
+      lightbox.showModal();
+      document.body.style.overflow = 'hidden';
+    };
+    // The card's photo grows into the viewer, where the browser supports it
+    const openViewer = (card) => {
+      if (reduceMotion || !document.startViewTransition) return openNow(card);
+      const root = document.documentElement;
+      const thumb = card.querySelector('img');
+      thumb.style.viewTransitionName = 'design';
+      root.classList.add('design-change');
+      document.startViewTransition(async () => {
+        openNow(card);
+        thumb.style.viewTransitionName = '';
+        photo.style.viewTransitionName = 'design';
+        // Give the larger photo a moment to arrive, but never keep anyone waiting for it
+        await Promise.race([photo.decode().catch(() => {}), new Promise((done) => setTimeout(done, 300))]);
+      }).finished.finally(() => {
+        photo.style.viewTransitionName = '';
+        root.classList.remove('design-change');
+      });
     };
 
     // Moves through the cards that the current filter shows
@@ -200,15 +259,14 @@ document.addEventListener('DOMContentLoaded', () => {
       open.className = 'card-open';
       open.setAttribute('aria-label', 'View larger: ' + card.querySelector('h3').textContent.trim());
       open.innerHTML = '<svg aria-hidden="true" class="icon"><use href="#i-expand"/></svg>';
-      open.addEventListener('click', () => {
-        show(card);
-        lightbox.showModal();
-        document.body.style.overflow = 'hidden';
-      });
+      open.addEventListener('click', () => openViewer(card));
       card.querySelector('img').parentElement.appendChild(open);
     });
 
-    lightbox.addEventListener('close', () => { document.body.style.overflow = ''; });
+    lightbox.addEventListener('close', () => {
+      document.body.style.overflow = '';
+      if (location.hash.startsWith('#design-')) history.replaceState(history.state, '', location.pathname + location.search);
+    });
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox) lightbox.close(); // the dark area around the panel
     });
@@ -233,30 +291,51 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     photoBox.addEventListener('pointercancel', () => { touchStart = null; });
 
-    // Fill the quote form from the design on screen
+    const feetOf = (card) => Number((cardInfo(card).size.match(/\d+/) || [0])[0]);
+
     part('.lightbox-quote').addEventListener('click', () => {
-      const info = cardInfo(current);
-      const form = document.getElementById('conciergeForm');
-      const category = formCategories[current.dataset.category];
-      form.querySelectorAll('input[name="conciergeCategory"]').forEach((input) => {
-        input.checked = input.value === category;
-      });
-      const feet = info.size.match(/\d+/);
-      if (feet) {
-        const scale = document.getElementById('scaleSlider');
-        scale.value = feet[0];
-        scale.dispatchEvent(new Event('input'));
-      }
-      // Never overwrite something the visitor typed
-      const details = document.getElementById('projectDetails');
-      if (!details.value.trim() || details.value === autoDetails) {
-        autoDetails = 'Similar to: ' + info.title;
-        details.value = autoDetails;
-      }
       lightbox.close();
-      document.getElementById('concierge').scrollIntoView();
-      document.getElementById('clientName').focus({ preventScroll: true });
+      document.dispatchEvent(new CustomEvent('quote:fill', {
+        detail: { category: current.dataset.category, feet: feetOf(current), title: cardInfo(current).title }
+      }));
     });
+    part('.lightbox-real').addEventListener('click', () => {
+      lightbox.close();
+      document.dispatchEvent(new CustomEvent('size:show', { detail: { id: current.dataset.cutout, feet: feetOf(current) } }));
+    });
+
+    // Share the link to this design: the phone's share sheet, or copy it on a computer
+    const shareLabel = part('.lightbox-share span');
+    let shareTimer = null;
+    part('.lightbox-share').addEventListener('click', async () => {
+      const url = location.origin + location.pathname + '#design-' + current.dataset.cutout;
+      const title = cardInfo(current).title;
+      const say = (message) => {
+        shareLabel.textContent = message;
+        clearTimeout(shareTimer);
+        shareTimer = setTimeout(() => { shareLabel.textContent = 'Share'; }, 2500);
+      };
+      if (navigator.share && !hasMouse) {
+        navigator.share({ title, text: title + ' by Sangam Fabricators', url }).catch(() => {}); // closed without sharing
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        say('Link copied');
+      } catch {
+        say('Copy it from the address bar');
+      }
+    });
+
+    // Links like /#design-shiva open that design straight away
+    const openFromLink = () => {
+      const card = [...portfolioCards].find((c) => location.hash === '#design-' + c.dataset.cutout);
+      if (!card || lightbox.open) return;
+      card.scrollIntoView({ block: 'center', behavior: 'instant' });
+      openNow(card);
+    };
+    window.addEventListener('hashchange', openFromLink);
+    openFromLink();
   }
 
   // ==========================================================
@@ -296,28 +375,49 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-order-type="wholesale"]').forEach((link) => {
       link.addEventListener('click', () => {
         document.getElementById('orderWholesale').checked = true;
+        conciergeForm.dispatchEvent(new Event('input'));
       });
     });
 
     const checkedValue = (name) =>
       conciergeForm.querySelector('input[name="' + name + '"]:checked').value;
 
+    // Optional date, from today on
+    const neededBy = document.getElementById('neededBy');
+    const today = new Date();
+    neededBy.min = new Date(today - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const dateText = () => {
+      if (!neededBy.value) return 'Not decided yet';
+      const [year, month, day] = neededBy.value.split('-').map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    };
+
+    const message = () =>
+      '*✨ NEW ENQUIRY — SANGAM FABRICATORS (LUCKNOW)*\n\n' +
+      '• *Client Name:* ' + nameInput.value.trim() + '\n' +
+      '• *City:* ' + cityInput.value.trim() + '\n' +
+      '• *Category:* ' + checkedValue('conciergeCategory') + '\n' +
+      '• *Approx Scale:* ' + scaleText() + '\n' +
+      '• *Order Volume:* ' + checkedValue('orderType') + '\n' +
+      '• *Needed By:* ' + dateText() + '\n' +
+      '• *Requirement Details:* ' + (detailsInput.value.trim() || 'Custom reference discussion') + '\n\n' +
+      '_I am sharing my reference photo/sketch for direct factory quotation._';
+
+    // The same message, shown in the form as it is filled in (without WhatsApp's * and _ marks)
+    const bubble = conciergeForm.querySelector('.msg-bubble');
+    const updateBubble = () => {
+      bubble.textContent = message().replace(/\*([^*\n]+)\*/g, '$1').replace(/^_(.+)_$/m, '$1');
+    };
+    conciergeForm.addEventListener('input', updateBubble);
+    conciergeForm.addEventListener('reset', () => setTimeout(updateBubble));
+    updateBubble();
+
     // The browser validates first, so this only runs when every field is valid
     conciergeForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (submitBtn.classList.contains('is-sending')) return;
 
-      const waMsg =
-        '*✨ NEW ENQUIRY — SANGAM FABRICATORS (LUCKNOW)*\n\n' +
-        '• *Client Name:* ' + nameInput.value.trim() + '\n' +
-        '• *City:* ' + cityInput.value.trim() + '\n' +
-        '• *Category:* ' + checkedValue('conciergeCategory') + '\n' +
-        '• *Approx Scale:* ' + scaleText() + '\n' +
-        '• *Order Volume:* ' + checkedValue('orderType') + '\n' +
-        '• *Requirement Details:* ' + (detailsInput.value.trim() || 'Custom reference discussion') + '\n\n' +
-        '_I am sharing my reference photo/sketch for direct factory quotation._';
-
-      const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(waMsg);
+      const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message());
 
       // The button becomes a progress bar, then a confirmation, then itself again.
       // WhatsApp opens at once (below); the animation never delays it.
@@ -380,9 +480,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const sectionToLink = {
     heroMuseum: '#heroMuseum',
     portfolio: '#portfolio',
+    size: '#portfolio',
     'reference-lab': '#reference-lab',
     material: '#reference-lab',
     wholesale: '#wholesale',
+    visit: '#wholesale',
     faq: '#faq',
     concierge: '#concierge',
     atelierFinale: '#concierge'
@@ -407,6 +509,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================
   // SCROLL REVEAL
   // ==========================================================
+  // Section titles rise in like the cards below them
+  document.querySelectorAll('main section:not(#heroMuseum):not(#atelierFinale) h2').forEach((title) => {
+    title.parentElement.firstElementChild.classList.add('scroll-reveal');
+    title.classList.add('scroll-reveal');
+  });
+
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -583,7 +691,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const startModel = () => {
-
       const script = document.createElement('script');
       script.src = 'https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js';
       script.onerror = fail;
@@ -696,10 +803,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // Respect data-saver mode; otherwise load the model after the page itself
     if (navigator.connection && navigator.connection.saveData) {
       fail();
-    } else if (document.readyState === 'complete') {
-      startModel();
     } else {
-      window.addEventListener('load', startModel, { once: true });
+      // Someone who arrived on a design's own link sees that photo first, and the model waits
+      const begin = () => {
+        const viewer = document.getElementById('lightbox');
+        if (viewer && viewer.open) viewer.addEventListener('close', startModel, { once: true });
+        else startModel();
+      };
+      if (document.readyState === 'complete') begin();
+      else window.addEventListener('load', begin, { once: true });
     }
   }
 

@@ -12,15 +12,19 @@ Website for a fibre and resin workshop in Lucknow that makes god statues, weddin
 | `assets/css/interactions.css` | Theme switch, saved designs, search and other small interactions |
 | `assets/css/theme-light.css` | Light theme colours (dark is the default) |
 | `assets/css/tailwind.css` | Generated Tailwind utilities, don't edit by hand |
+| `assets/css/showcase.css` | Real-size viewer, sketch-to-statue scene, workshop section |
+| `assets/js/business.js` | **Your details:** phone, address, hours, GST, reviews, workshop photos |
 | `assets/js/luxury.js` | Filters, photo viewer, slider, quote form, 3D model |
 | `assets/js/interactions.js` | Theme switch, saved designs, magnetic and hold buttons |
+| `assets/js/showcase.js` | Real-size viewer, sketch-to-statue scene, shows what is in `business.js` |
 | `assets/images/` | Photos in two sizes, share image, app icons |
+| `assets/images/cutouts/` | Designs without their background, for the real-size viewer |
 | `tailwind.config.js`, `tailwind.input.css` | Only used to regenerate `tailwind.css` |
 | `vercel.json`, `vercel-build.sh` | Vercel settings and build |
 
 ## Before going live
 
-1. **Phone number:** replace every `919450000000` in `index.html` with the real number (country code first, no spaces). The quote form and the number shown on the page follow automatically.
+1. **Your details:** fill in `assets/js/business.js`, starting with `phone`. Until then the site shows a placeholder number and enquiries won't reach you. Every call and WhatsApp button uses the number you enter. Address, hours, GST, reviews and workshop photos appear on the page once you add them and stay hidden while empty. For visitors without JavaScript, also replace `919450000000` in `index.html`.
 2. **Google Analytics (optional):** replace `G-XXXXXXXXXX` in `index.html` and `404.html`. Nothing loads until then.
 
 ## Deploying on Vercel
@@ -36,7 +40,7 @@ Vercel's free Hobby plan is for personal, non-commercial use under its [terms](h
 
 **Preview locally:** `python -m http.server 8000`, then open http://localhost:8000.
 
-**New photos:** save each one as WebP at 640px and 1024px wide, named like `ganesha_statue-640.webp` and `ganesha_statue-1024.webp`.
+**New photos:** save each one as WebP at 640px and 1024px wide, named like `ganesha_statue-640.webp` and `ganesha_statue-1024.webp`. Each card in the collection also has a `data-cutout` name that matches a transparent picture in `assets/images/cutouts/`.
 
 **New Tailwind classes:** `tailwind.css` only contains classes already in use. After adding one, rebuild it (needs [Node.js](https://nodejs.org)):
 

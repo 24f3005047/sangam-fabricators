@@ -725,6 +725,9 @@ input[type="radio"]:checked + div .radio-dot {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  /* Room for the last slanted letter, which leans past its box */
+  padding-right: 0.14em;
+  margin-right: -0.14em;
 }
 
 /* Marquee */
