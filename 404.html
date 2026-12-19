@@ -28,7 +28,12 @@
 
   <!-- Saved theme, set before anything is drawn. Dark is the default. -->
   <script>
-    try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+    try {
+      if (localStorage.getItem('theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#ffffff';
+      }
+    } catch (e) {}
   </script>
   
   <style>

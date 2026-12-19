@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const handle = baContainer.querySelector('.ba-handle');
     let position = 50;
     let dragging = false;
+    let touch = null; // where a finger went down, until it is clear which way it moves
 
     function setPosition(pct) {
       position = Math.min(100, Math.max(0, pct));
@@ -42,17 +43,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     baContainer.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      dragging = true;
+      if (e.button !== 0 || !e.isPrimary) return;
       baContainer.setPointerCapture(e.pointerId);
-      // On touch, wait for a sideways move so scrolling past doesn't shift the divider
-      if (e.pointerType === 'mouse') moveToPointer(e);
+      dragging = e.pointerType === 'mouse';
+      touch = dragging ? null : { x: e.clientX, y: e.clientY };
+      if (dragging) moveToPointer(e);
     });
     baContainer.addEventListener('pointermove', (e) => {
+      // Scrolling past with a finger must not shift the divider: only a clear sideways move does
+      if (touch) {
+        const dx = Math.abs(e.clientX - touch.x);
+        const dy = Math.abs(e.clientY - touch.y);
+        if (Math.max(dx, dy) < 8) return;
+        dragging = dx > dy;
+        touch = null;
+      }
       if (dragging) moveToPointer(e);
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => {
-      baContainer.addEventListener(type, () => { dragging = false; });
+      baContainer.addEventListener(type, () => { dragging = false; touch = null; });
     });
 
     handle.addEventListener('keydown', (e) => {
@@ -93,7 +102,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchClose = search.querySelector('.search-close');
   const searchEmpty = document.getElementById('searchEmpty');
   const allWorks = document.querySelector('.filter-btn[data-filter="all"]');
-  const plain = (text) => text.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+  // Letters of every script count, so "\u0939\u0928\u0941\u092e\u093e\u0928" works as well as "Hanuman". "21ft" is read as "21 ft".
+  const toWords = (text) => text.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
+    .replace(/(\p{N})(\p{L})/gu, '$1 $2').split(' ').filter(Boolean);
+  const skipWords = new Set(toWords('ji jee shri shree sri lord maa the of a an for with and in ki ka ke me ' +
+    '\u091c\u0940 \u0936\u094d\u0930\u0940 \u092e\u093e\u0901 \u092e\u093e\u0902 \u0915\u0940 \u0915\u093e \u0915\u0947'));
+  const sizeWords = new Set(toWords('ft feet foot fit height tall size \u092b\u0940\u091f \u092b\u093f\u091f \u092b\u0941\u091f'));
+  // "Hanumanji" is Hanuman, "gates" is gate
+  const stem = (word) => word.replace(/^(.{4,})ji$/, '$1').replace(/^(.{3,}[^s])s$/, '$1');
+  // What people call each kind of design, on top of the words on its card
+  const kindWords = {
+    religious: 'idol statue murti moorti moorthi murthi pratima god bhagwan mandir temple ' +
+      '\u092e\u0942\u0930\u094d\u0924\u093f \u092d\u0917\u0935\u093e\u0928 \u092e\u0902\u0926\u093f\u0930',
+    events: 'gate arch portal entrance entry dwar darwaza wedding shaadi shadi marriage party event function',
+    custom: 'sculpture statue idol murti custom'
+  };
+  const cardWords = new Map([...portfolioCards].map((card) => [card, toWords([
+    ...[...card.querySelectorAll('h3, h3 + p, span:first-child')].map((el) => el.textContent),
+    card.querySelector('img').nextElementSibling.textContent, card.dataset.keywords, kindWords[card.dataset.category]
+  ].join(' '))]));
 
   const setSearch = (open) => {
     search.classList.toggle('is-open', open);
@@ -101,10 +129,16 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInput.tabIndex = open ? 0 : -1;
     searchClose.tabIndex = open ? 0 : -1;
   };
+  // A line above the cards: nothing found, or the size asked for isn't on show
+  const say = (message, withCards) => {
+    searchEmpty.hidden = !message;
+    searchEmpty.textContent = message;
+    searchEmpty.classList.toggle('is-note', Boolean(withCards));
+  };
   const closeSearch = () => {
     setSearch(false);
     searchInput.value = '';
-    searchEmpty.hidden = true;
+    say('');
   };
   searchOpen.addEventListener('click', () => {
     if (!allWorks.classList.contains('active')) allWorks.click(); // search looks through every design
@@ -112,15 +146,22 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInput.focus({ preventScroll: true });
   });
   searchInput.addEventListener('input', () => {
-    const words = plain(searchInput.value).split(' ').filter(Boolean);
-    const shown = showCards((card) => {
-      const text = plain(card.querySelector('h3').textContent + ' ' + card.querySelector('h3 + p').textContent + ' ' +
-        card.querySelector('span').textContent + ' ' + card.dataset.keywords);
-      return words.every((word) => text.includes(word));
-    });
-    searchEmpty.hidden = shown > 0;
-    searchEmpty.textContent = shown ? '' :
-      'No design here matches \u201c' + searchInput.value.trim() + '\u201d. Send us a photo and we can make it.';
+    const typed = toWords(searchInput.value);
+    const numbers = typed.filter((word) => /^\p{N}+$/u.test(word));
+    let words = typed.filter((word) => !skipWords.has(word) && !numbers.includes(word) && !sizeWords.has(word)).map(stem);
+    if (!words.length && !numbers.length) words = typed.map(stem); // only a word like "shri" so far
+    const fits = (card) => words.every((word) => cardWords.get(card).some((own) => own.startsWith(word)));
+    const rightSize = (card) => numbers.every((number) => cardWords.get(card).includes(number));
+
+    const exact = [...portfolioCards].filter((card) => fits(card) && rightSize(card));
+    if (exact.length) {
+      showCards((card) => exact.includes(card));
+      return say('');
+    }
+    const anySize = numbers.length ? [...portfolioCards].filter(fits) : [];
+    showCards((card) => anySize.includes(card));
+    if (anySize.length) return say('Every piece is made to order, so ' + (anySize.length > 1 ? 'any of these' : 'this one') + ' can be built in the height you need.', true);
+    say('No design here matches \u201c' + searchInput.value.trim() + '\u201d. Send us a photo and we can make it.');
   });
   const leaveSearch = () => {
     allWorks.click(); // shows every card again and closes the field
@@ -162,9 +203,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // FILL THE QUOTE FORM FROM A DESIGN (photo viewer, real-size viewer)
   // ==========================================================
   const formCategories = {
-    religious: 'God Statues & Religious Idols',
-    events: 'Party & Wedding Entrances',
-    custom: 'Architectural Relief / Mural'
+    religious: 'God Statue',
+    events: 'Event Gate',
+    custom: 'Custom Sculpture / Portrait'
   };
   let autoDetails = '';
   document.addEventListener('quote:fill', (e) => {
@@ -185,8 +226,9 @@ document.addEventListener('DOMContentLoaded', () => {
       details.value = autoDetails;
     }
     form.dispatchEvent(new Event('input'));
-    document.getElementById('concierge').scrollIntoView();
-    document.getElementById('clientName').focus({ preventScroll: true });
+    // Start at the first question, already answered. Focusing the name field would hide it behind the phone's keyboard.
+    form.scrollIntoView();
+    form.querySelector('input[name="conciergeCategory"]:checked').focus({ preventScroll: true });
   });
 
   // ==========================================================
@@ -211,6 +253,8 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     };
 
+    const shownCards = () => [...portfolioCards].filter((card) => card.style.display !== 'none');
+
     const show = (card) => {
       current = card;
       const info = cardInfo(card);
@@ -220,7 +264,12 @@ document.addEventListener('DOMContentLoaded', () => {
       part('#lightboxTitle').textContent = info.title;
       part('.lightbox-text').textContent = info.text;
       part('.lightbox-enquire').href = info.enquire;
-      history.replaceState(history.state, '', '#design-' + card.dataset.cutout); // so the address can be shared
+      // The address can be shared, and the phone's Back button closes the photo instead of leaving the site
+      const address = '#design-' + card.dataset.cutout;
+      if (location.hash.startsWith('#design-')) history.replaceState(history.state, '', address);
+      else history.pushState({ viewer: true }, '', address);
+      const several = shownCards().length > 1;
+      part('.lightbox-prev').hidden = part('.lightbox-next').hidden = !several;
     };
 
     const openNow = (card) => {
@@ -249,7 +298,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Moves through the cards that the current filter shows
     const move = (by) => {
-      const shown = [...portfolioCards].filter((card) => card.style.display !== 'none');
+      const shown = shownCards();
+      if (shown.length < 2) return;
       show(shown[(shown.indexOf(current) + by + shown.length) % shown.length]);
     };
 
@@ -263,12 +313,34 @@ document.addEventListener('DOMContentLoaded', () => {
       card.querySelector('img').parentElement.appendChild(open);
     });
 
+    let movingOn = false; // closing because another part of the page comes next
+    const closeFor = (next) => {
+      movingOn = true;
+      lightbox.close();
+      next();
+    };
     lightbox.addEventListener('close', () => {
       document.body.style.overflow = '';
-      if (location.hash.startsWith('#design-')) history.replaceState(history.state, '', location.pathname + location.search);
+      const opened = history.state && history.state.viewer;
+      if (location.hash.startsWith('#design-')) {
+        if (opened && !movingOn) history.back(); // undo the step that opening added
+        else history.replaceState(null, '', location.pathname + location.search);
+      }
+      movingOn = false;
     });
+    window.addEventListener('popstate', () => {
+      if (lightbox.open && !location.hash.startsWith('#design-')) lightbox.close();
+    });
+
+    // A press on the dark area around the panel closes it. One that starts inside and slips out doesn't.
+    const outside = (e) => {
+      const box = lightbox.getBoundingClientRect();
+      return e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
+    };
+    let pressedOutside = false;
+    lightbox.addEventListener('pointerdown', (e) => { pressedOutside = e.target === lightbox && outside(e); });
     lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox) lightbox.close(); // the dark area around the panel
+      if (pressedOutside && e.target === lightbox && outside(e)) lightbox.close();
     });
     lightbox.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') move(-1);
@@ -294,14 +366,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const feetOf = (card) => Number((cardInfo(card).size.match(/\d+/) || [0])[0]);
 
     part('.lightbox-quote').addEventListener('click', () => {
-      lightbox.close();
-      document.dispatchEvent(new CustomEvent('quote:fill', {
+      closeFor(() => document.dispatchEvent(new CustomEvent('quote:fill', {
         detail: { category: current.dataset.category, feet: feetOf(current), title: cardInfo(current).title }
-      }));
+      })));
     });
     part('.lightbox-real').addEventListener('click', () => {
-      lightbox.close();
-      document.dispatchEvent(new CustomEvent('size:show', { detail: { id: current.dataset.cutout, feet: feetOf(current) } }));
+      closeFor(() => document.dispatchEvent(new CustomEvent('size:show', { detail: { id: current.dataset.cutout, feet: feetOf(current) } })));
     });
 
     // Share the link to this design: the phone's share sheet, or copy it on a computer
@@ -330,7 +400,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Links like /#design-shiva open that design straight away
     const openFromLink = () => {
       const card = [...portfolioCards].find((c) => location.hash === '#design-' + c.dataset.cutout);
-      if (!card || lightbox.open) return;
+      if (!card || (lightbox.open && card === current)) return;
+      if (lightbox.open) return show(card);
       card.scrollIntoView({ block: 'center', behavior: 'instant' });
       openNow(card);
     };
@@ -401,7 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '• *Order Volume:* ' + checkedValue('orderType') + '\n' +
       '• *Needed By:* ' + dateText() + '\n' +
       '• *Requirement Details:* ' + (detailsInput.value.trim() || 'Custom reference discussion') + '\n\n' +
-      '_I am sharing my reference photo/sketch for direct factory quotation._';
+      '_Please send me a quote. I can share a reference photo or sketch here._';
 
     // The same message, shown in the form as it is filled in (without WhatsApp's * and _ marks)
     const bubble = conciergeForm.querySelector('.msg-bubble');
@@ -484,7 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'reference-lab': '#reference-lab',
     material: '#reference-lab',
     wholesale: '#wholesale',
-    visit: '#wholesale',
+    visit: '#visit',
     faq: '#faq',
     concierge: '#concierge',
     atelierFinale: '#concierge'
@@ -640,73 +711,69 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.style.overflow = open ? 'hidden' : '';
       behindMenu.forEach((el) => { el.inert = open; });
     };
+    // Opening adds a step to the history, so the phone's Back button closes the menu instead of leaving the site
+    const inMenu = () => Boolean(history.state && history.state.menu);
     const closeAndReturnFocus = () => {
       setMenu(false);
       mobileMenuBtn.focus({ preventScroll: true });
+      if (inMenu()) history.back();
     };
+    window.addEventListener('popstate', () => {
+      if (isOpen() && !inMenu()) closeAndReturnFocus();
+    });
 
     mobileMenuBtn.addEventListener('click', () => {
       setMenu(true);
+      if (!inMenu()) history.pushState({ menu: true }, '');
       mobileMenuClose.focus({ preventScroll: true });
     });
     mobileMenuClose.addEventListener('click', closeAndReturnFocus);
     mobileMenuOverlay.addEventListener('click', (e) => {
-      if (e.target === mobileMenuOverlay) closeAndReturnFocus();
-      else if (e.target.closest('.mobile-nav-link')) setMenu(false);
+      if (e.target === mobileMenuOverlay) return closeAndReturnFocus();
+      const link = e.target.closest('.mobile-nav-link');
+      if (!link) return;
+      e.preventDefault();
+      setMenu(false);
+      location.replace(link.getAttribute('href')); // takes the place of the menu's own step
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isOpen()) closeAndReturnFocus();
     });
     // Rotating or widening past the mobile layout must not leave the page locked
     window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
-      if (e.matches && isOpen()) setMenu(false);
+      if (e.matches && isOpen()) closeAndReturnFocus();
     });
   }
 
   // ==========================================================
-  // HERO 3D MODEL (SKETCHFAB) WITH IMAGE FALLBACK
+  // HERO: A PICTURE AT ONCE, THE 3D MODEL (SKETCHFAB) WHEN IT IS READY
   // ==========================================================
   const heroStage = document.getElementById('heroMuseum');
   const apiFrame = document.getElementById('api-frame');
-  const loadingSkeleton = document.getElementById('model-loading');
-  const fallbackVisual = document.getElementById('model-fallback');
+  const heroStill = document.getElementById('heroStill');
 
-  if (heroStage && apiFrame && loadingSkeleton && fallbackVisual) {
-    const showFallback = () => {
-      loadingSkeleton.classList.add('is-hidden');
-      fallbackVisual.classList.add('is-visible');
-    };
+  if (heroStage && apiFrame && heroStill) {
     const showModel = () => {
-      loadingSkeleton.classList.add('is-hidden');
-      fallbackVisual.classList.remove('is-visible');
+      heroStill.classList.add('is-hidden');
       apiFrame.classList.add('is-visible');
-    };
-
-    // If the model is slow, show the photo. The model keeps loading and takes
-    // over when it's ready. The wait starts now, not after the page has loaded.
-    const slowTimer = setTimeout(showFallback, 5000);
-    const fail = () => {
-      clearTimeout(slowTimer);
-      showFallback();
     };
 
     const startModel = () => {
       const script = document.createElement('script');
       script.src = 'https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js';
-      script.onerror = fail;
       script.onload = () => {
         try {
           new Sketchfab('1.12.1', apiFrame).init('46f25917718e48338536689c48b160d5', {
             success: (api) => {
               api.start();
               api.addEventListener('viewerready', () => {
-                clearTimeout(slowTimer);
                 showModel();
                 matchTheme(api);
                 if (hasMouse && !reduceMotion) followCursor(api);
               });
             },
-            error: fail,
+            error: () => {}, // the picture stays
+            max_texture_size: smallScreen ? 512 : 1024, // looks the same here, for a fifth of the download
             autostart: 1,
             transparent: 1,
             ui_hint: 0,
@@ -724,7 +791,6 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         } catch (err) {
           console.warn('Sketchfab could not start:', err);
-          fail();
         }
       };
       document.head.appendChild(script);
@@ -800,15 +866,17 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     };
 
-    // Respect data-saver mode; otherwise load the model after the page itself
-    if (navigator.connection && navigator.connection.saveData) {
-      fail();
-    } else {
-      // Someone who arrived on a design's own link sees that photo first, and the model waits
+    // The model is several megabytes, so slow or limited connections and small devices keep the picture
+    const smallScreen = window.matchMedia('(max-width: 1023px)').matches;
+    const net = navigator.connection || {};
+    const tooSlow = net.saveData || /2g|3g/.test(net.effectiveType || '') || net.downlink < 1.5 || navigator.deviceMemory < 3;
+    if (!tooSlow) {
+      const whenFree = window.requestIdleCallback || ((run) => setTimeout(run, 300));
       const begin = () => {
+        // Someone who arrived on a design's own link sees that photo first, and the model waits
         const viewer = document.getElementById('lightbox');
         if (viewer && viewer.open) viewer.addEventListener('close', startModel, { once: true });
-        else startModel();
+        else whenFree(startModel, { timeout: 2000 });
       };
       if (document.readyState === 'complete') begin();
       else window.addEventListener('load', begin, { once: true });

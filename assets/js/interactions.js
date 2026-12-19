@@ -140,10 +140,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================
   // SAVED DESIGNS: LIQUID HEART AND A MENU THAT GROWS FROM THE HEADER HEART
   // ==========================================================
-  const designs = new Map(cards.map((card) => [$('h3', card).textContent.trim(), card]));
+  const designs = new Map(cards.map((card) => [card.dataset.cutout, card]));
+  const nameOf = (id) => $('h3', designs.get(id)).textContent.trim();
+  // Hearts used to be kept by title, so a new title lost them. Old ones are turned into ids here.
+  const oldNames = { 'Botanical Theme Event Portal': 'botanical-portal', 'Serene Buddha Wall Relief': 'buddha' };
+  const toId = (entry) => (designs.has(entry) ? entry : oldNames[entry] || [...designs.keys()].find((id) => nameOf(id) === entry));
   let saved = [];
   try { saved = JSON.parse(store.get('savedDesigns')) || []; } catch { /* unreadable, start empty */ }
-  saved = Array.isArray(saved) ? saved.filter((name) => designs.has(name)) : [];
+  saved = Array.isArray(saved) ? [...new Set(saved.map(toId))].filter((id) => designs.has(id)) : [];
 
   const phone = $('a[href^="tel:"]').getAttribute('href').replace(/\D/g, '');
   const menu = $('#savedMenu');
@@ -159,10 +163,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (before && saved.length && count.textContent !== before) replay(count, 'is-bumped');
     menuBtn.setAttribute('aria-label', 'Saved designs' + (saved.length ? ', ' + saved.length : ''));
     menu.classList.toggle('has-items', saved.length > 0);
-    list.replaceChildren(...saved.map((name) => {
+    list.replaceChildren(...saved.map((id) => {
+      const name = nameOf(id);
       const item = document.createElement('li');
       const photo = document.createElement('img');
-      photo.src = $('img', designs.get(name)).getAttribute('srcset').split(' ')[0];
+      photo.src = $('img', designs.get(id)).getAttribute('srcset').split(' ')[0];
       photo.alt = '';
       photo.width = photo.height = 52;
       const label = document.createElement('span');
@@ -172,21 +177,21 @@ document.addEventListener('DOMContentLoaded', () => {
       remove.setAttribute('aria-label', 'Remove ' + name);
       remove.innerHTML = '<svg aria-hidden="true" class="icon"><use href="#i-x"/></svg>';
       remove.addEventListener('click', () => {
-        setSaved(name, false);
+        setSaved(id, false);
         ($('button', list) || menuBtn).focus({ preventScroll: true });
       });
       item.append(photo, label, remove);
       return item;
     }));
     $('.saved-ask', menu).href = 'https://wa.me/' + phone + '?text=' +
-      encodeURIComponent('Hi Sangam Fabricators, I would like a quote for these designs:\n' + saved.map((name) => '• ' + name).join('\n'));
+      encodeURIComponent('Hi Sangam Fabricators, I would like a quote for these designs:\n' + saved.map((id) => '• ' + nameOf(id)).join('\n'));
   };
 
-  const setSaved = (name, on) => {
-    saved = saved.filter((other) => other !== name);
-    if (on) saved.push(name);
+  const setSaved = (id, on) => {
+    saved = saved.filter((other) => other !== id);
+    if (on) saved.push(id);
     store.set('savedDesigns', JSON.stringify(saved));
-    const heart = hearts.get(name);
+    const heart = hearts.get(id);
     heart.setAttribute('aria-pressed', String(on));
     heart.classList.remove('is-filling', 'is-draining');
     replay(heart, on ? 'is-filling' : 'is-draining');
@@ -194,20 +199,20 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   let heartNumber = 0;
-  designs.forEach((card, name) => {
+  designs.forEach((card, id) => {
     const clip = 'heartClip' + (heartNumber += 1);
     const shape = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
     const heart = document.createElement('button');
     heart.type = 'button';
     heart.className = 'heart';
-    heart.setAttribute('aria-label', 'Save ' + name);
-    heart.setAttribute('aria-pressed', String(saved.includes(name)));
+    heart.setAttribute('aria-label', 'Save ' + nameOf(id));
+    heart.setAttribute('aria-pressed', String(saved.includes(id)));
     heart.innerHTML =
       `<svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="${clip}"><path d="${shape}"/></clipPath>` +
       `<g clip-path="url(#${clip})"><g class="heart-level"><path class="heart-wave" d="M0 2q6-4 12 0t12 0 12 0 12 0V30H0z"/></g></g>` +
       `<path class="heart-line" d="${shape}"/></svg>`;
-    heart.addEventListener('click', () => setSaved(name, !saved.includes(name)));
-    hearts.set(name, heart);
+    heart.addEventListener('click', () => setSaved(id, !saved.includes(id)));
+    hearts.set(id, heart);
     $('img', card).parentElement.append(heart);
   });
   drawSaved();
@@ -257,7 +262,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================
   const HOLD_MS = 1100;
   const actions = {
-    saved: () => [...saved].forEach((name) => setSaved(name, false)),
+    saved: () => {
+      [...saved].forEach((id) => setSaved(id, false));
+      menu.focus({ preventScroll: true }); // the button goes away with the list
+    },
     form: () => {
       const form = $('#conciergeForm');
       form.reset();

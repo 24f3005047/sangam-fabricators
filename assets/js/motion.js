@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .add(...rise(names[0].letters), 300)
       .add(...rise(names[1].letters), 420)
       .add(eyebrow, { innerHTML: scrambleText({ chars: 'uppercase', from: 'left' }), opacity: { from: 0, duration: 200 }, duration: 900, ease: 'linear' }, 250)
-      .add($('.hero-cta', hero), { opacity: { from: 0 }, duration: 600, ease: 'linear' }, 900);
+      .add($('.hero-cta', hero), { opacity: [0, 1], duration: 600, ease: 'linear' }, 900); // still hidden by "intro" now, so the end is spelled out
     root.classList.remove('intro');
   };
   if (root.classList.contains('intro')) fontsReady.then(openHero).finally(() => root.classList.remove('intro'));
@@ -265,31 +265,6 @@ document.addEventListener('DOMContentLoaded', () => {
     .add(fibre, { translateY: (el, i) => [(i - 1) * -14, 0] }, 0)
     .add(sheets.map((sheet) => $('.layer-mark', sheet)), { opacity: [0, 1], duration: 260, delay: stagger(60) }, 620)
     .add($('.layers-guides', art), { opacity: [0, 1], duration: 300, ease: 'linear' }, 700);
-
-  // Pointing at a row lifts its layer out of the stack
-  const rows = $$('.layer-row', layers);
-  let kept = 0; // the layer picked with a tap, 0 for none
-  const pick = (number) => {
-    art.classList.toggle('has-pick', number > 0);
-    sheets.forEach((sheet, i) => {
-      const on = i + 1 === number;
-      if (on === sheet.classList.contains('is-pick')) return;
-      sheet.classList.toggle('is-pick', on);
-      animate($('.layer-lift', sheet), { translateY: on ? -16 : 0, duration: 700, ease: 'outElastic(1, .6)' });
-      const sheen = on && $('.layer-sheen', sheet);
-      if (sheen) animate(sheen, { translateX: [-230, 230], opacity: [{ to: 1, duration: 150 }, { to: 0, duration: 500, delay: 450 }], duration: 1100, ease: 'inOut(2)' });
-    });
-  };
-  rows.forEach((row) => {
-    const number = Number(row.dataset.layer);
-    row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(number); });
-    row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pick(kept); });
-    row.addEventListener('click', () => {
-      kept = kept === number ? 0 : number;
-      rows.forEach((r) => r.setAttribute('aria-pressed', String(Number(r.dataset.layer) === kept)));
-      pick(kept);
-    });
-  });
 
   // The three icons below are drawn line by line. <use> can't be animated, so its shape is copied in.
   const iconObserver = new IntersectionObserver((entries) => {

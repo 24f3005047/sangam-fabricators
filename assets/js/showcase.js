@@ -114,14 +114,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const compare = (ft) => {
     if (ft <= 3) return 'Small enough for a home temple or a table.';
     if (ft <= 4) return 'About chest height on a grown person.';
-    if (ft <= 7) return 'About as tall as a person.';
+    if (ft <= 6) return 'About as tall as a person.';
     if (ft <= 9) return 'Taller than a person, and it fits under most ceilings. Measure yours first.';
     const floors = Math.round(ft / 5) / 2;
     return `About as tall as ${floors === 1 ? 'one floor' : floors + ' floors'} of a house, and ` +
       `${Math.round((ft / PERSON) * 10) / 10} times the height of the person shown.`;
   };
 
-  const setFeet = (ft) => {
+  const describe = (ft) => {
     goal = clamp(Math.round(ft), Number(slider.min), Number(slider.max));
     slider.value = goal;
     const label = goal + (goal === Number(slider.max) ? '+' : '') + ' ft';
@@ -129,6 +129,9 @@ document.addEventListener('DOMContentLoaded', () => {
     $('.size-number').textContent = label;
     $('.size-words').textContent = compare(goal);
     $('.size-quote span').textContent = 'Get a quote at ' + label;
+  };
+  const setFeet = (ft) => {
+    describe(ft);
     grow();
   };
 
@@ -180,7 +183,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }).observe(stage);
   document.fonts.ready.then(draw);
 
-  // The first design is loaded, and grows to its size, when the section comes into view
+  // The words are there from the start, so nothing below moves later. The first design itself is
+  // loaded, and grows to its size, when the section comes into view.
+  $('.size-name').textContent = designs[0].name;
+  describe(designs[0].feet);
   new IntersectionObserver((entries, observer) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
@@ -214,7 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
       queued = false;
       if (!making.classList.contains('is-live')) return;
       const box = making.getBoundingClientRect();
-      if (box.bottom < -50 || box.top > window.innerHeight + 50) return;
+      // Off screen nothing needs drawing, except the first time: it has to start as an empty sheet
+      if (current !== -1 && (box.bottom < -50 || box.top > window.innerHeight + 50)) return;
       const pin = making.firstElementChild;
       const p = clamp((parseFloat(getComputedStyle(pin).top) - box.top) / (box.height - pin.offsetHeight), 0, 1);
       const cast = span(p, 0.48, 0.72);
@@ -275,15 +282,89 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================
-  // THE FLOATING CALL BUTTONS STEP ASIDE FOR A MAIN BUTTON IN THE SAME SPOT
+  // WHAT A PIECE IS MADE OF: A ROW LIFTS ITS LAYER OUT OF THE STACK
+  // ==========================================================
+  const layers = $('#layers');
+  const rows = $$('.layer-row', layers);
+  let kept = 0; // the layer picked with a tap, 0 for none
+  const pick = (number) => {
+    $('.layers-art', layers).classList.toggle('has-pick', number > 0);
+    $$('.layer', layers).forEach((sheet) => sheet.classList.toggle('is-pick', Number(sheet.dataset.layer) === number));
+  };
+  rows.forEach((row) => {
+    const number = Number(row.dataset.layer);
+    row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(number); });
+    row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pick(kept); });
+    row.addEventListener('click', () => {
+      kept = kept === number ? 0 : number;
+      rows.forEach((r) => r.setAttribute('aria-pressed', String(Number(r.dataset.layer) === kept)));
+      pick(kept);
+    });
+  });
+
+  // ==========================================================
+  // THE FLOATING CALL BUTTONS STEP ASIDE FOR ANYTHING THAT CAN BE TAPPED BENEATH THEM
   // ==========================================================
   const dock = $('.floating-actions-dock');
-  const mainButtons = new Set();
-  const stepAside = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => mainButtons[entry.isIntersecting ? 'add' : 'delete'](entry.target));
-    dock.classList.toggle('is-aside', mainButtons.size > 0);
-  }, { rootMargin: '-60% 0px 0px 0px' }); // only the lower part of the screen, where they float
-  [$('.size-quote'), $('#conciergeForm [type="submit"]')].forEach((button) => stepAside.observe(button));
+  const beneath = new Set();
+  const controls = $$('.filter-btn, .search, .portfolio-card a, .size-panel, .layer-row, #wholesale a, #conciergeForm, .finale-content a, footer a');
+  let dockWatch = null;
+  let dockTimer = null;
+  const watchDock = () => {
+    // The place where the buttons float, measured from the edges of the screen
+    const place = getComputedStyle(dock);
+    const area = [dock.offsetTop, parseFloat(place.right), parseFloat(place.bottom), dock.offsetLeft];
+    if (dockWatch) dockWatch.disconnect();
+    beneath.clear();
+    dockWatch = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => beneath[entry.isIntersecting ? 'add' : 'delete'](entry.target));
+      clearTimeout(dockTimer); // wait for the scroll to settle, so they don't flicker past every card
+      dockTimer = setTimeout(() => dock.classList.toggle('is-aside', beneath.size > 0), 160);
+    }, { rootMargin: area.map((edge) => `${-edge}px`).join(' ') });
+    controls.forEach((el) => dockWatch.observe(el));
+  };
+  watchDock();
+  let dockResize = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(dockResize);
+    dockResize = setTimeout(watchDock, 200);
+  });
+
+  // ==========================================================
+  // SMALL THINGS
+  // ==========================================================
+  // The moving strip can be stopped, by its button or with a tap
+  const strip = $('.marquee-strip');
+  const pause = $('.marquee-pause', strip);
+  const setPaused = (paused) => {
+    strip.classList.toggle('is-paused', paused);
+    pause.setAttribute('aria-pressed', String(paused));
+  };
+  strip.addEventListener('click', () => setPaused(!strip.classList.contains('is-paused')));
+
+  // A link to a question opens it
+  const openQuestion = () => {
+    const question = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (question && question.matches('details')) question.open = true;
+  };
+  window.addEventListener('hashchange', openQuestion);
+  $$('a[href="#faqDelivery"]').forEach((a) => a.addEventListener('click', () => { $('#faqDelivery').open = true; }));
+  openQuestion();
+
+  // On paper every answer is open. Questions share a name so only one opens at a time; it is taken off meanwhile.
+  const questions = $$('.faq-item');
+  let wasOpen = [];
+  window.addEventListener('beforeprint', () => {
+    if (!questions[0].hasAttribute('name')) return; // already opened for printing
+    wasOpen = questions.filter((q) => q.open);
+    questions.forEach((q) => { q.removeAttribute('name'); q.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    questions.forEach((q) => { q.open = wasOpen.includes(q); q.setAttribute('name', 'faq'); });
+  });
+
+  const year = String(new Date().getFullYear());
+  $$('[data-year]').forEach((el) => { if (year > el.textContent) el.textContent = year; });
 
   // ==========================================================
   // WORKSHOP DETAILS FROM business.js (empty ones stay hidden)
@@ -385,13 +466,20 @@ document.addEventListener('DOMContentLoaded', () => {
   $('.reviews', visit).hidden = !reviews.length;
   facts.hidden = !facts.children.length;
   visit.hidden = !(photos.length || reviews.length || facts.children.length);
+  $$('[data-visit-link]').forEach((el) => { el.hidden = visit.hidden; }); // "About" in the menus
 
   // Tell search engines the same facts
   const schema = $('script[type="application/ld+json"]');
   if (schema) {
     const data = JSON.parse(schema.textContent);
     data.telephone = $('a[href^="tel:"]').getAttribute('href').slice(4);
-    if (text(info.address)) data.address.streetAddress = text(info.address).replace(/\s*\n\s*/g, ', ');
+    if (text(info.address)) {
+      // The city has its own field, so it is cut from the street line
+      const address = text(info.address).replace(/\s*\n\s*/g, ', ');
+      const pin = /\b[1-9]\d{2}\s?\d{3}\b/.exec(address);
+      data.address.streetAddress = address.replace(/,\s*Lucknow\b.*$/i, '');
+      if (pin) data.address.postalCode = pin[0].replace(/\s/, '');
+    }
     if (link(info.mapLink)) data.hasMap = link(info.mapLink);
     if (text(info.since)) data.foundingDate = text(info.since);
     if (text(info.owner)) data.founder = { '@type': 'Person', name: text(info.owner) };

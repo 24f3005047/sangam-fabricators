@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sangam Fabricators | Custom Fibre & Resin Statues, Grand Event Entrances - Lucknow</title>
+  <title>Sangam Fabricators | Fibre Statues & Wedding Gates, Lucknow</title>
   <meta name="description" content="Fibre and resin workshop on Sitapur Road, Lucknow, working since 2010. Custom god statues, temple idols, wedding gates and sculptures at direct factory rates.">
   
   <!-- Security & SEO (the build puts the live domain into these links) -->
@@ -46,10 +46,11 @@
   <!-- Saved theme, set before anything is drawn. Dark is the default. -->
   <script>
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
-    // The opening animation starts hidden. If motion.js never takes over, everything shows anyway.
-    if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // The opening animation starts hidden. On a slow connection it is left out, so the names show
+    // with the first paint, and if motion.js doesn't take over in time everything shows anyway.
+    if (!location.hash && performance.now() < 1500 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('intro');
-      setTimeout(function () { document.documentElement.classList.remove('intro'); }, 3000);
+      setTimeout(function () { document.documentElement.classList.remove('intro'); }, 1500);
     }
   </script>
 
@@ -132,6 +133,8 @@
     <symbol id="i-wind" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" /><path d="M9.6 4.6A2 2 0 1 1 11 8H2" /><path d="M12.6 19.4A2 2 0 1 0 14 16H2" /></symbol>
   </svg>
 
+  <a href="#content" class="skip-link">Skip to the content</a>
+
   <!-- Scroll-Driven Reading Progress Bar -->
   <div id="scrollProgressBar" class="scroll-progress-bar"></div>
 
@@ -150,6 +153,7 @@
         <a href="#portfolio" class="nav-link-item hover:text-white">COLLECTION</a>
         <a href="#reference-lab" class="nav-link-item hover:text-white">PROCESS</a>
         <a href="#wholesale" class="nav-link-item hover:text-white">WHOLESALE</a>
+        <a href="#visit" class="nav-link-item hover:text-white" data-visit-link hidden>ABOUT</a>
         <a href="#faq" class="nav-link-item hover:text-white hidden lg:block">FAQ</a>
         <a href="#concierge" class="nav-link-item nav-quote hover:text-white">QUOTE</a>
       </nav>
@@ -197,11 +201,12 @@
     <a href="#portfolio" class="mobile-nav-link">Collection</a>
     <a href="#reference-lab" class="mobile-nav-link">Process</a>
     <a href="#wholesale" class="mobile-nav-link">Wholesale</a>
+    <a href="#visit" class="mobile-nav-link" data-visit-link hidden>About</a>
     <a href="#faq" class="mobile-nav-link">FAQ</a>
     <a href="#concierge" class="mobile-nav-link">Quote</a>
   </div>
 
-  <main>
+  <main id="content" tabindex="-1">
     <!-- Hero Section -->
     <section id="heroMuseum" class="hero-museum">
       
@@ -221,15 +226,8 @@
       <!-- Central 3D Sculpture Stage -->
       <div class="sculpture-stage">
         <div class="sculpture-frame" id="sculptureFrame">
-          <!-- Loading Skeleton -->
-          <div id="model-loading" class="model-loading-skeleton">
-            <div class="spinner"></div>
-            <span>Loading 3D Model...</span>
-          </div>
-          <!-- Resilient Fallback if 3D / WebGL / Network is blocked -->
-          <div id="model-fallback" class="model-fallback">
-            <img loading="lazy" decoding="async" srcset="assets/images/ganesha_statue-640.webp 640w, assets/images/ganesha_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/ganesha_statue-1024.webp" alt="Antique Ganesha Composite Sculpture" class="max-h-[300px] sm:max-h-[460px] w-auto max-w-[85vw] object-cover rounded-2xl border border-white/10 shadow-[0_0_50px_rgba(59,130,246,0.25)] mb-3">
-          </div>
+          <!-- Shown at once; the 3D model takes over when it has loaded (luxury.js) -->
+          <img id="heroStill" class="hero-still" src="assets/images/cutouts/ganesha.webp" width="411" height="700" alt="Seated Ganesha statue" fetchpriority="high" decoding="async">
           <iframe
             id="api-frame"
             class="model-frame"
@@ -265,7 +263,7 @@
     </section>
 
     <!-- Infinite Capability Marquee Strip -->
-    <section class="py-6 bg-[#0c0e14] border-b border-white/[0.06] overflow-hidden">
+    <section class="marquee-strip py-6 bg-[#0c0e14] border-b border-white/[0.06] overflow-hidden" aria-label="What we make">
       <div class="marquee-wrapper font-mono text-xs uppercase tracking-[0.25em] text-[#9aa0a6]">
         <div class="marquee-content flex items-center gap-12">
           <span>&bull; Royal Wedding Gates</span>
@@ -277,16 +275,17 @@
           <span>&bull; Lightweight Composite Castings</span>
           <span class="text-[#3b82f6]">&bull; Custom Reference Fabrication</span>
           <!-- Duplicate for seamless loop -->
-          <span>&bull; Royal Wedding Gates</span>
-          <span class="text-[#3b82f6]">&bull; Divine God Statues</span>
-          <span>&bull; Theme Park Sculptures</span>
-          <span class="text-[#3b82f6]">&bull; 3D Portrait Busts</span>
-          <span>&bull; Architectural Relief Domes</span>
-          <span class="text-[#3b82f6]">&bull; Event Mandap Columns</span>
-          <span>&bull; Lightweight Composite Castings</span>
-          <span class="text-[#3b82f6]">&bull; Custom Reference Fabrication</span>
+          <span aria-hidden="true">&bull; Royal Wedding Gates</span>
+          <span aria-hidden="true" class="text-[#3b82f6]">&bull; Divine God Statues</span>
+          <span aria-hidden="true">&bull; Theme Park Sculptures</span>
+          <span aria-hidden="true" class="text-[#3b82f6]">&bull; 3D Portrait Busts</span>
+          <span aria-hidden="true">&bull; Architectural Relief Domes</span>
+          <span aria-hidden="true" class="text-[#3b82f6]">&bull; Event Mandap Columns</span>
+          <span aria-hidden="true">&bull; Lightweight Composite Castings</span>
+          <span aria-hidden="true" class="text-[#3b82f6]">&bull; Custom Reference Fabrication</span>
         </div>
       </div>
+      <button type="button" class="marquee-pause" aria-pressed="false" aria-label="Pause the moving text"></button>
     </section>
 
     <section id="portfolio" class="py-20 md:py-28 relative border-b border-white/[0.06]">
@@ -299,11 +298,11 @@
             </h2>
           </div>
           <div class="filter-bar flex flex-wrap gap-2 font-mono text-xs uppercase tracking-wider">
+            <span class="search-slot" aria-hidden="true"></span>
             <button type="button" class="filter-btn px-4 py-2 rounded-full border border-[#3b82f6] text-[#3b82f6] transition-all active" aria-pressed="true" data-filter="all">All</button>
             <button type="button" class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-[#3b82f6] transition-all text-[#9aa0a6]" aria-pressed="false" data-filter="religious">God Statues</button>
-            <button type="button" class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-[#3b82f6] transition-all text-[#9aa0a6]" aria-pressed="false" data-filter="events">Party Entrances</button>
-            <button type="button" class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-[#3b82f6] transition-all text-[#9aa0a6]" aria-pressed="false" data-filter="custom">Custom Relief & Mural</button>
-            <span class="search-slot" aria-hidden="true"></span>
+            <button type="button" class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-[#3b82f6] transition-all text-[#9aa0a6]" aria-pressed="false" data-filter="events">Event Gates</button>
+            <button type="button" class="filter-btn px-4 py-2 rounded-full border border-white/10 hover:border-[#3b82f6] transition-all text-[#9aa0a6]" aria-pressed="false" data-filter="custom">Custom Sculptures</button>
             <div class="search" id="designSearch" role="search">
               <button type="button" class="search-open" aria-label="Search designs" aria-expanded="false" aria-controls="searchInput"><svg aria-hidden="true" class="icon"><use href="#i-search"/></svg></button>
               <input type="search" id="searchInput" class="search-input" placeholder="Search designs" aria-label="Search designs" autocomplete="off" enterkeyhint="search" tabindex="-1">
@@ -311,181 +310,181 @@
             </div>
           </div>
         </div>
+        <p id="searchEmpty" class="search-empty" role="status" hidden></p>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           
           <!-- Item 1: God Statue (Monumental Mahadev Shiva) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="shiva" data-keywords="shiv shankar bholenath">
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="shiva" data-keywords="shiv shankar bholenath bholebaba mahakal shambhu shivji शिव शंकर महादेव भोलेनाथ">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/shiva_statue-640.webp 640w, assets/images/shiva_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/shiva_statue-1024.webp" alt="Monumental Mahadev Shiva Fibre Idol" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/shiva_statue-640.webp 640w, assets/images/shiva_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/shiva_statue-1024.webp" alt="Shiva seated in meditation with trishul, damru and snake" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 21 FT MONUMENT
               </div>
             </div>
             <div class="p-6">
               <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">FRP God Statue</span>
               <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Monumental Shiva Statue (Mahadev)</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Triple-layer E-glass fibre composite finished in antique bronze lacquer. Weatherproof design built for outdoor riverbanks, temple courtyards, and open sanctums.</p>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Mahadev seated in meditation with his trishul, damru, snake and rudraksha beads on a carved rock base. Shown in a pale stone look. Weatherproof design built for outdoor riverbanks, temple courtyards, and open sanctums.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
                 <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-shield-check"/></svg> Weather Sealed</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Monumental%20Mahadev%20Shiva%20Idol." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Monumental%20Shiva%20Statue%20(Mahadev)." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Monumental Shiva Statue (Mahadev)</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
-          <!-- Item 2: Party Entrance (Royal Palatial Wedding Gate) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="events" data-cutout="royal-gate" data-keywords="mandap shaadi marriage arch party">
+          <!-- Item 2: Event Gate (Royal Palatial Wedding Gate) -->
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="events" data-cutout="royal-gate" data-keywords="mandap shaadi shadi marriage wedding arch party event events entrance decoration barat mehrab गेट मंडप शादी द्वार">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/wedding_gate-640.webp 640w, assets/images/wedding_gate-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/wedding_gate-1024.webp" alt="Royal Palatial Wedding & Event Entrance Gate" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/wedding_gate-640.webp 640w, assets/images/wedding_gate-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/wedding_gate-1024.webp" alt="Carved mandap gate dressed with marigold garlands and red drapes" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 MODULAR 28 FT
               </div>
             </div>
             <div class="p-6">
-              <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">Event & Wedding Gate</span>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">Event Gate</span>
               <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Royal Palatial Wedding Gate</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">High-durability interlocking fibre archway featuring gold fluted pillars. Engineered for rapid 90-minute setup by event decorators, and built to be put up and taken down season after season.</p>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Carved mandap-style gate with a scalloped arch and fluted pillars, shown dressed with marigold garlands and red drapes. Interlocking fibre sections are engineered for rapid 90-minute setup by event decorators, season after season.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
                 <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-package"/></svg> FRP Composite</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Royal%20Palatial%20Wedding%20Portal." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Royal%20Palatial%20Wedding%20Gate." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Royal Palatial Wedding Gate</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
           <!-- Item 3: God Statue (Grand Ganesha Temple Idol) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="ganesha" data-keywords="ganesh ganpati vinayak">
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="ganesha" data-keywords="ganesh ganpati ganapati vinayak gajanan गणेश गणपति विनायक">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/ganesha_statue-640.webp 640w, assets/images/ganesha_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/ganesha_statue-1024.webp" alt="Grand Ganesha Temple Idol Workshop Display" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/ganesha_statue-640.webp 640w, assets/images/ganesha_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/ganesha_statue-1024.webp" alt="Seated Ganesha with a carved arch, a bowl of laddoos and his mushak" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 15 FT MONUMENT
               </div>
             </div>
             <div class="p-6">
               <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">FRP God Statue</span>
               <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Grand Ganesha Temple Idol</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Intricate filigree ornamentation, detailed modak sculpting, and high-gloss metallic gilding with a UV-resistant clearcoat. Ideal for public pandals and temples.</p>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Seated Ganesha before a carved arch, with fine ornament, a bowl of laddoos and his mushak at his feet. Shown in a dark stone look. Ideal for public pandals and temples, with a UV-resistant clearcoat for the sun.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
                 <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-sun"/></svg> UV-Protected</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Grand%20Ganesha%20Temple%20Idol." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Grand%20Ganesha%20Temple%20Idol." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Grand Ganesha Temple Idol</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
-          <!-- Item 4: Party Entrance (Nawabi Heritage Entrance Gate) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="events" data-cutout="nawabi-gate" data-keywords="arch palace darwaza party">
+          <!-- Item 4: Event Gate (Nawabi Heritage Entrance Gate) -->
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="events" data-cutout="nawabi-gate" data-keywords="arch palace darwaza party wedding event events entrance shaadi shadi mehrab lakhnavi गेट दरवाजा नवाबी शादी द्वार">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/palace_gate-640.webp 640w, assets/images/palace_gate-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/palace_gate-1024.webp" alt="Nawabi Heritage Lucknow Palace Entrance Gate" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/palace_gate-640.webp 640w, assets/images/palace_gate-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/palace_gate-1024.webp" alt="Golden sandstone style gate with a scalloped arch and floral carving" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 HERITAGE 32 FT
               </div>
             </div>
             <div class="p-6">
-              <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">Event & Wedding Gate</span>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">Event Gate</span>
               <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Nawabi Heritage Entrance Gate</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Inspired by Lucknow's historic architecture. Features ornate jali patterns, royal spires, and a reinforced steel-core FRP frame engineered for high wind load stability.</p>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Inspired by Lucknow's historic architecture: a scalloped arch, fine floral carving and fluted columns in a golden sandstone look. The reinforced steel-core FRP frame is engineered for high wind load stability.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
                 <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-wind"/></svg> Steel-Core Frame</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Nawabi%20Heritage%20Palace%20Gate." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Nawabi%20Heritage%20Entrance%20Gate." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Nawabi Heritage Entrance Gate</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
           <!-- Item 5: God Statue (Lord Hanuman Temple Idol) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="hanuman" data-keywords="bajrangbali bajrang hanumanji">
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="hanuman" data-keywords="bajrangbali bajrang hanumanji maruti balaji anjaneya pavanputra gada हनुमान बजरंगबली">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/hanuman_statue-640.webp 640w, assets/images/hanuman_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/hanuman_statue-1024.webp" alt="Sankat Mochan Hanuman Temple Idol" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/hanuman_statue-640.webp 640w, assets/images/hanuman_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/hanuman_statue-1024.webp" alt="Standing Hanuman holding his gada, one foot on a rock" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 10 FT SACRED IDOL
               </div>
             </div>
             <div class="p-6">
               <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">FRP God Statue</span>
               <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Sankat Mochan Hanuman Statue</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Vibrant sindoori ochre finish applied over a durable resin composite. Sculpted with powerful muscular anatomy and a protective gada, perfect for ashrams and temples.</p>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Standing Hanuman with his gada on the shoulder and one foot on a rock, sculpted with powerful muscular anatomy. Shown in a brown stone look, and can be finished in sindoori orange for ashrams and temples.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
                 <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-shield"/></svg> Impact Resistant</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Sankat%20Mochan%20Hanuman%20Statue." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Sankat%20Mochan%20Hanuman%20Statue." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Sankat Mochan Hanuman Statue</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
-          <!-- Item 6: Party Entrance (Floral Theme Gala Portal) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="events" data-cutout="botanical-portal" data-keywords="floral flower arch gate party">
+          <!-- Item 6: Event Gate (Temple Arch) -->
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="events" data-cutout="botanical-portal" data-keywords="round arch torana toran temple mandir party wedding event events entrance shaadi shadi elephant haathi lion botanical theme portal गेट तोरण शादी द्वार">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/floral_portal-640.webp 640w, assets/images/floral_portal-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/floral_portal-1024.webp" alt="Botanical Theme Event Portal" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/floral_portal-640.webp 640w, assets/images/floral_portal-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/floral_portal-1024.webp" alt="Round carved arch with figures, elephants and lions on two pillars" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 MODULAR 24 FT
               </div>
             </div>
             <div class="p-6">
-              <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">Event & Wedding Gate</span>
-              <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Botanical Theme Event Portal</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Engineered with hollow structural channels to support LED wash lights and floral chandeliers. Lightweight modular design ensures easy transport on standard utility vehicles.</p>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">Event Gate</span>
+              <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Temple Arch Event Gate</h3>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">A round arch covered in carved figures, elephants and lions, standing on two sculpted pillars. Hollow channels inside take LED wash lights, and the lightweight sections travel on standard utility vehicles.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
                 <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-clock"/></svg> Rapid Dismantle</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Floral%20Theme%20Luxury%20Gateway." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Temple%20Arch%20Event%20Gate." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Temple Arch Event Gate</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
           <!-- Item 7: God Statue (Maa Durga Handcrafted Navratri Murti) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="durga" data-keywords="mata devi navratri sherawali">
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="durga" data-keywords="mata devi navratri sherawali sheranwali ambe bhawani pandal puja pooja दुर्गा माता देवी शेरावाली">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/durga_statue-640.webp 640w, assets/images/durga_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/durga_statue-1024.webp" alt="Maa Durga Mahishasurmardini Murti" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/durga_statue-640.webp 640w, assets/images/durga_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/durga_statue-1024.webp" alt="Durga with many arms seated on her lion" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 CUSTOM 9 FT
               </div>
             </div>
             <div class="p-6">
               <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">FRP God Statue</span>
               <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Maa Durga Handcrafted Murti</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Ten-armed divine idol complete with traditional weaponry, lion vahana, and a gold foil embossed mukut. The lightweight composite allows for effortless ceremonial positioning.</p>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Durga on her lion, her many arms holding sword, trishul, axe, shield, conch, lotus and bow, with a tall carved mukut. Shown in a brown stone look. The lightweight composite allows for effortless ceremonial positioning.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
                 <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-award"/></svg> Master Artisan Cut</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Maa%20Durga%20Murti." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Maa%20Durga%20Handcrafted%20Murti." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Maa Durga Handcrafted Murti</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
           <!-- Item 8: God Statue (Shri Krishna Murti) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="krishna" data-keywords="kanha govind murli flute">
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="religious" data-cutout="krishna" data-keywords="kanha govind gopal murli murlidhar flute bansuri kishan shyam bronze कृष्ण कान्हा गोपाल मुरली">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/krishna_statue-640.webp 640w, assets/images/krishna_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/krishna_statue-1024.webp" alt="Shri Krishna playing the flute, temple murti" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/krishna_statue-640.webp 640w, assets/images/krishna_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/krishna_statue-1024.webp" alt="Shri Krishna playing the flute on a lotus base" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 7 FT SANCTUM
               </div>
             </div>
             <div class="p-6">
               <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">FRP God Statue</span>
               <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Shri Krishna Temple Murti</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Cast in a premium marble-dust and poly-resin composite, featuring lifelike expressions, flowing drapery, and brass flute detailing, with a soft polished marble look.</p>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Shri Krishna playing the flute with ankles crossed on a lotus base, with a lifelike expression and flowing drapery. Shown in an antique bronze look, and can be finished in a soft polished marble look.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
-                <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-sparkles"/></svg> Marble-Dust Finish</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Krishna%20Temple%20Murti." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-sparkles"/></svg> Antique Bronze Look</span>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Shri%20Krishna%20Temple%20Murti." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Shri Krishna Temple Murti</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
-          <!-- Item 9: Architectural & Custom Sculpture (Serene Buddha Sanctuary) -->
-          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="custom" data-cutout="buddha" data-keywords="budh mural meditation">
+          <!-- Item 9: Custom Sculpture (Serene Buddha) -->
+          <div class="portfolio-card card-clean overflow-hidden group scroll-reveal" data-category="custom" data-cutout="buddha" data-keywords="budh bhagwan gautam buddh meditation dhyan relief mural wall facade custom बुद्ध गौतम">
             <div class="h-80 overflow-hidden relative bg-[#08090d]">
-              <img loading="lazy" decoding="async" srcset="assets/images/buddha_statue-640.webp 640w, assets/images/buddha_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/buddha_statue-1024.webp" alt="Serene Buddha Sanctuary Idol & Reliefs" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
+              <img loading="lazy" decoding="async" srcset="assets/images/buddha_statue-640.webp 640w, assets/images/buddha_statue-1024.webp 1024w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="1024" height="1024" src="assets/images/buddha_statue-1024.webp" alt="Seated Buddha in meditation, golden finish" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-mono tracking-widest text-[#3b82f6] border border-white/10">
                 8 FT CUSTOM
               </div>
             </div>
             <div class="p-6">
-              <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">Custom Relief & Mural</span>
-              <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Serene Buddha Wall Relief</h3>
-              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">An architectural meditative wall relief finished in a textured stone patina. A favored focal point for luxury resorts, wellness sanctuaries, and modern villa facades.</p>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-[#3b82f6]">Custom Sculpture</span>
+              <h3 class="font-serif text-xl font-bold text-white mt-1 group-hover:text-[#3b82f6] transition-colors">Serene Buddha Statue</h3>
+              <p class="text-sm text-[#9aa0a6] mt-2 font-light leading-relaxed">Buddha seated in meditation in a warm golden finish. A favourite focal point for luxury resorts, wellness sanctuaries, and modern villas. The same design can also be made as a wall relief or mural.</p>
               <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-xs">
-                <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-check-circle"/></svg> Stone Finish</span>
-                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20the%20Buddha%20Sanctuary%20Sculpture." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
+                <span class="text-emerald-400 flex items-center gap-1"><svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-check-circle"/></svg> Golden Finish</span>
+                <a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20enquiring%20about%20this%20design:%20Serene%20Buddha%20Statue." target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#3b82f6] flex items-center gap-1 transition-colors">Enquire<span class="sr-only"> about Serene Buddha Statue</span> <svg aria-hidden="true" class="icon w-3.5 h-3.5"><use href="#i-chevron-right"/></svg></a>
               </div>
             </div>
           </div>
 
         </div>
-        <p id="searchEmpty" class="search-empty" role="status" hidden></p>
         <p class="collection-note">The pictures show the style of each design. Yours is made to order in the size, finish and detail you choose.</p>
       </div>
     </section>
@@ -535,7 +534,7 @@
             </h2>
           </div>
           <p class="max-w-md text-sm text-[#9aa0a6] font-light leading-relaxed">
-            You share a phone photo, 2D sketch, or Pinterest reference - our master modelers shape it into durable, hand-lacquered fibre composite.
+            You share a phone photo, 2D sketch, or Pinterest reference - our master modellers shape it into durable, hand-lacquered fibre composite.
           </p>
         </div>
         <!-- How an order works: the piece goes from drawing to finished as you scroll -->
@@ -662,7 +661,7 @@
             </div>
             <h3 class="font-display text-xl font-bold text-white">Direct Lucknow Factory Rates</h3>
             <p class="text-sm text-[#9aa0a6] mt-3 font-light leading-relaxed">
-              Zero distributor commissions or showroom markups. We procure raw isophthalic polymer and roving glass fiber directly from the distributors, so you pay the workshop price without a showroom margin on top.
+              You deal with the workshop itself, so there is no dealer commission and no showroom markup. You pay for the material and the work, at the workshop price.
             </p>
           </div>
         </div>
@@ -671,7 +670,7 @@
 
     <section id="wholesale" class="py-24 relative bg-[#0d0f15] border-t border-b border-white/[0.06]">
       <div class="max-w-7xl mx-auto px-6 lg:px-12">
-        <div class="flex flex-col lg:flex-row items-center justify-between gap-12">
+        <div class="wholesale-row flex flex-col lg:flex-row items-center justify-between gap-12">
           <div class="max-w-xl">
             <span class="font-mono text-xs uppercase tracking-[0.3em] text-[#3b82f6] block mb-3">// Commercial Supply Chain</span>
             <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-white tracking-tight leading-tight">
@@ -687,7 +686,7 @@
             </div>
           </div>
           <div class="w-full lg:w-auto">
-            <div class="p-8 rounded-2xl glass-panel border border-[#3b82f6]/30 text-center max-w-sm">
+            <div class="p-8 rounded-2xl glass-panel border border-[#3b82f6]/30 text-center">
               <div class="font-serif text-3xl text-white font-bold">Direct Call</div>
               <div class="text-xs font-mono uppercase tracking-widest text-[#9aa0a6] mt-1">Speak with the owner</div>
               <div class="mt-2 font-semibold text-white" data-owner>Surendra Kumar Verma</div>
@@ -695,7 +694,7 @@
                 <a href="tel:+919838936426" class="text-2xl font-mono font-bold text-[#3b82f6] hover:underline block tracking-wider" data-phone-text>Call Factory</a>
               </div>
               <a href="#concierge" data-order-type="wholesale" class="w-full py-3 rounded-full text-xs font-mono uppercase tracking-wider font-semibold border border-white/20 hover:border-[#3b82f6] text-white hover:text-[#3b82f6] transition-all block">
-                Request B2B Catalogue
+                Get a Bulk Quote
               </a>
             </div>
           </div>
@@ -743,7 +742,7 @@
             <summary>How much will my piece cost?</summary>
             <p>It depends on the size, detail, finish and quantity. Fill in the form below or send a reference on WhatsApp, and we will quote for your exact piece.</p>
           </details>
-          <details class="faq-item" name="faq">
+          <details id="faqDelivery" class="faq-item" name="faq">
             <summary>Do you deliver outside Lucknow?</summary>
             <p>Yes, we send crated pieces across India. Mention your city when you enquire so delivery can be included in the quote.</p>
           </details>
@@ -773,14 +772,14 @@
             </div>
             <div role="radiogroup" aria-labelledby="step1Label" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <label class="cursor-pointer">
-                <input type="radio" name="conciergeCategory" value="Party & Wedding Entrances" checked class="peer sr-only">
+                <input type="radio" name="conciergeCategory" value="Event Gate" checked class="peer sr-only">
                 <div class="p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
                   <svg aria-hidden="true" class="icon w-5 h-5 mx-auto mb-2 text-[#3b82f6]"><use href="#i-party-popper"/></svg>
                   <span class="text-xs font-mono uppercase tracking-wider block text-white">Event Gate</span>
                 </div>
               </label>
               <label class="cursor-pointer">
-                <input type="radio" name="conciergeCategory" value="God Statues & Religious Idols" class="peer sr-only">
+                <input type="radio" name="conciergeCategory" value="God Statue" class="peer sr-only">
                 <div class="p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
                   <svg aria-hidden="true" class="icon w-5 h-5 mx-auto mb-2 text-[#3b82f6]"><use href="#i-flower"/></svg>
                   <span class="text-xs font-mono uppercase tracking-wider block text-white">God Statue</span>
@@ -790,11 +789,11 @@
                 <input type="radio" name="conciergeCategory" value="Custom Sculpture / Portrait" class="peer sr-only">
                 <div class="p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
                   <svg aria-hidden="true" class="icon w-5 h-5 mx-auto mb-2 text-[#3b82f6]"><use href="#i-user"/></svg>
-                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Custom Portrait</span>
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Custom Sculpture</span>
                 </div>
               </label>
               <label class="cursor-pointer">
-                <input type="radio" name="conciergeCategory" value="Architectural Relief / Mural" class="peer sr-only">
+                <input type="radio" name="conciergeCategory" value="Facade / Mural" class="peer sr-only">
                 <div class="p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
                   <svg aria-hidden="true" class="icon w-5 h-5 mx-auto mb-2 text-[#3b82f6]"><use href="#i-landmark"/></svg>
                   <span class="text-xs font-mono uppercase tracking-wider block text-white">Facade & Mural</span>
@@ -915,9 +914,8 @@
             <span>Call Workshop Direct</span>
           </a>
         </div>
-        <div class="mt-12 font-mono text-[11px] text-white/40 tracking-[0.3em] uppercase reveal-init reveal-delay-4 flex items-center justify-center gap-3">
-          <span class="w-2 h-2 rounded-full bg-[#4ade80] animate-ping"></span>
-          <span>MADE IN LUCKNOW // DELIVERED ACROSS INDIA</span>
+        <div class="mt-12 font-mono text-[11px] text-[#8b9096] tracking-[0.3em] uppercase reveal-init reveal-delay-4">
+          <span class="made-dot w-2 h-2 rounded-full bg-[#4ade80] animate-ping"></span>MADE IN LUCKNOW // DELIVERED ACROSS INDIA
         </div>
       </div>
     </section>
@@ -941,30 +939,29 @@
           </div>
         </div>
         <div>
-          <h4 class="font-mono text-xs uppercase tracking-[0.2em] text-white mb-4">Our Capabilities</h4>
+          <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-white mb-4">Our Capabilities</h3>
           <ul class="space-y-2 text-xs font-light text-[#9aa0a6] flex flex-col items-start">
             <li><a href="#portfolio" data-show-filter="religious" class="hover:text-[#3b82f6] transition-colors block">God Statues (2–35ft)</a></li>
-            <li><a href="#portfolio" data-show-filter="events" class="hover:text-[#3b82f6] transition-colors block">Royal Wedding Gates</a></li>
-            <li><a href="#portfolio" data-show-filter="events" class="hover:text-[#3b82f6] transition-colors block">Event Theme Portals</a></li>
-            <li><a href="#portfolio" data-show-filter="custom" class="hover:text-[#3b82f6] transition-colors block">Custom Busts &amp; Murals</a></li>
+            <li><a href="#portfolio" data-show-filter="events" class="hover:text-[#3b82f6] transition-colors block">Wedding &amp; Event Gates</a></li>
+            <li><a href="#portfolio" data-show-filter="custom" class="hover:text-[#3b82f6] transition-colors block">Custom Sculptures</a></li>
             <li><a href="#wholesale" class="hover:text-[#3b82f6] transition-colors block">Wholesale Tent House Decor</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="font-mono text-xs uppercase tracking-[0.2em] text-white mb-4">Quick Connect</h4>
+          <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-white mb-4">Quick Connect</h3>
           <ul class="space-y-2 text-xs font-light text-[#9aa0a6] flex flex-col items-start">
             <li><a href="https://wa.me/919838936426?text=Hi%20Sangam%20Fabricators,%20I%20am%20ready%20to%20discuss%20a%20custom%20order." target="_blank" rel="noopener noreferrer" class="hover:text-[#3b82f6] transition-colors block">WhatsApp Reference Hotline</a></li>
             <li><a href="tel:+919838936426" class="hover:text-[#3b82f6] transition-colors block" data-phone-text>Call Factory</a></li>
-            <li><a href="#concierge" class="hover:text-[#3b82f6] transition-colors block">Pan-India Crated Delivery</a></li>
-            <li><a href="#wholesale" class="hover:text-[#3b82f6] transition-colors block">B2B Contractor Pricing</a></li>
+            <li><a href="#faqDelivery" class="hover:text-[#3b82f6] transition-colors block">Pan-India Crated Delivery</a></li>
+            <li><a href="#concierge" data-order-type="wholesale" class="hover:text-[#3b82f6] transition-colors block">B2B Contractor Pricing</a></li>
             <li><a href="#faq" class="hover:text-[#3b82f6] transition-colors block">Common Questions</a></li>
             <li><a href="#reference-lab" class="hover:text-[#3b82f6] transition-colors block">Custom 3D to FRP Casting</a></li>
           </ul>
         </div>
       </div>
       <div class="pt-8 text-[11px] font-mono text-[#8b9096]">3D model: <a href="https://sketchfab.com/3d-models/antique-ganesha-46f25917718e48338536689c48b160d5" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">Antique Ganesha</a> by inciprocal, on Sketchfab</div>
-      <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#8b9096]">
-        <div>&copy; 2026 SANGAM FABRICATORS (FIBRECRAFT). ALL RIGHTS RESERVED.</div>
+      <div class="footer-end pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#8b9096]">
+        <div>&copy; <span data-year>2026</span> SANGAM FABRICATORS (FIBRECRAFT). ALL RIGHTS RESERVED.</div>
         <div class="flex items-center gap-6">
           <span>DESIGNED BY OM SHIV VERMA</span>
           <a href="#heroMuseum" id="backToTopBtn" class="hover:text-white transition-colors cursor-pointer">BACK TO TOP ↑</a>

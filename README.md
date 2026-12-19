@@ -8,20 +8,20 @@ Website for a fibre and resin workshop in Lucknow that makes god statues, weddin
 | --- | --- |
 | `index.html` | The whole site |
 | `404.html` | Page-not-found screen |
-| `assets/css/luxury.css` | Custom styles |
+| `assets/css/luxury.css` | Custom styles, opening screen, print layout |
 | `assets/css/interactions.css` | Theme switch, saved designs, search and other small interactions |
 | `assets/css/theme-light.css` | Light theme colours (dark is the default) |
 | `assets/css/tailwind.css` | Generated Tailwind utilities, don't edit by hand |
 | `assets/css/showcase.css` | Real-size viewer, sketch-to-statue scene, workshop section |
-| `assets/css/motion.css` | Opening screen, pen drawing and layered view |
+| `assets/css/motion.css` | Opening animation, pen drawing and layered view |
 | `assets/js/business.js` | **Your details:** phone, owner, address, hours, GST, reviews, workshop photos |
-| `assets/js/luxury.js` | Filters, photo viewer, slider, quote form, 3D model |
+| `assets/js/luxury.js` | Filters, search, photo viewer, phone menu, slider, quote form, 3D model |
 | `assets/js/interactions.js` | Theme switch, saved designs, magnetic and hold buttons |
 | `assets/js/showcase.js` | Real-size viewer, sketch-to-statue scene, shows what is in `business.js` |
 | `assets/js/motion.js` | Animations made with anime.js; the site works without them |
 | `assets/js/anime.umd.min.js` | anime.js 5.1.0 (MIT licence), don't edit by hand |
 | `assets/images/` | Photos in two sizes, share image, app icons |
-| `assets/images/cutouts/` | Designs without their background, for the real-size viewer |
+| `assets/images/cutouts/` | Designs without their background, for the opening screen and the real-size viewer |
 | `assets/images/making-lines.svg` | The line drawing the pen draws |
 | `tailwind.config.js`, `tailwind.input.css` | Only used to regenerate `tailwind.css` |
 | `vercel.json`, `vercel-build.sh` | Vercel settings and build |
@@ -29,7 +29,8 @@ Website for a fibre and resin workshop in Lucknow that makes god statues, weddin
 ## Before going live
 
 1. **Your details:** `assets/js/business.js` has the phone, owner, address and starting year. Opening hours, GST number, Google Maps link, reviews and workshop photos are still empty; each one appears on the page once you add it. Every call and WhatsApp button uses the number in this file. If any of these change, also change the copy in `index.html`, which is there for Google and for visitors without JavaScript.
-2. **Google Analytics (optional):** replace `G-XXXXXXXXXX` in `index.html` and `404.html`. Nothing loads until then.
+2. **Photos:** the collection pictures are placeholders that show the style of each design. Replace them with photos of your own work as soon as you can (see below).
+3. **Google Analytics (optional):** replace `G-XXXXXXXXXX` in `index.html` and `404.html`. Nothing loads until then.
 
 ## Deploying on Vercel
 
@@ -44,7 +45,11 @@ Vercel's free Hobby plan is for personal, non-commercial use under its [terms](h
 
 **Preview locally:** `python -m http.server 8000`, then open http://localhost:8000.
 
-**New photos:** save each one as WebP at 640px and 1024px wide, named like `ganesha_statue-640.webp` and `ganesha_statue-1024.webp`. Each card in the collection also has a `data-cutout` name that matches a transparent picture in `assets/images/cutouts/`.
+**New photos:** save each one as WebP at 640px and 1024px wide, named like `ganesha_statue-640.webp` and `ganesha_statue-1024.webp`. Each card in the collection also has a `data-cutout` name that matches a transparent picture in `assets/images/cutouts/`. That name is also its share link (`/#design-shiva`) and how visitors' saved designs are remembered, so keep it when you only change a photo or a title.
+
+**New design names:** when a card's title changes, change it in its WhatsApp link too. `data-keywords` holds other words people may search for, in English or Hindi.
+
+**Opening statue:** visitors see `cutouts/ganesha.webp` first. The 3D model from Sketchfab replaces it once it has loaded; slow connections, data saver and low-memory phones keep the picture.
 
 **New Tailwind classes:** `tailwind.css` only contains classes already in use. After adding one, rebuild it (needs [Node.js](https://nodejs.org)):
 
