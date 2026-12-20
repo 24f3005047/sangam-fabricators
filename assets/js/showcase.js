@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================
   // WORKSHOP DETAILS FROM business.js (empty ones stay hidden)
   // ==========================================================
-  const info = window.SANGAM || {};
+  const info = window.BUSINESS || {};
   const text = (value) => (typeof value === 'string' ? value.trim() : '');
   const link = (value) => (/^https?:\/\//i.test(text(value)) ? text(value) : '');
   const make = (tag, className, content) => {

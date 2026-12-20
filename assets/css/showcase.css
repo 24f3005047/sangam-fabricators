@@ -311,5 +311,5 @@
 @media print {
   .size-section, .lightbox-more, .edge-glow { display: none !important; }
   .making.is-live { height: auto; }
-  .visit-facts { break-inside: avoid; }
+  .visit-facts { grid-template-columns: repeat(3, 1fr); padding: 0; border: 0; break-inside: avoid; }
 }

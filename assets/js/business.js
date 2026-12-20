@@ -2,7 +2,7 @@
 // Fill in what you have and save. Anything left empty simply doesn't show on the site.
 // Only put real details here: real customers, real photos, your real GST number.
 
-window.SANGAM = {
+window.BUSINESS = {
   // Your WhatsApp and calling number, e.g. '98765 43210'.
   // Once set, every call and WhatsApp button on the site uses it.
   phone: '98389 36426',

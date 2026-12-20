@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return item;
     }));
     $('.saved-ask', menu).href = 'https://wa.me/' + phone + '?text=' +
-      encodeURIComponent('Hi Sangam Fabricators, I would like a quote for these designs:\n' + saved.map((id) => '• ' + nameOf(id)).join('\n'));
+      encodeURIComponent('Hi Krishna Fiber, I would like a quote for these designs:\n' + saved.map((id) => '• ' + nameOf(id)).join('\n'));
   };
 
   const setSaved = (id, on) => {

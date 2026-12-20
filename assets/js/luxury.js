@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   // A number set in business.js replaces the one in index.html on every call and WhatsApp link
-  const ownNumber = String((window.SANGAM || {}).phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(\d{10})$/, '91$1');
+  const ownNumber = String((window.BUSINESS || {}).phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(\d{10})$/, '91$1');
   if (/^\d{11,15}$/.test(ownNumber)) {
     document.querySelectorAll('a[href^="tel:"]').forEach((link) => { link.href = 'tel:+' + ownNumber; });
     document.querySelectorAll('a[href^="https://wa.me/"]').forEach((link) => {
@@ -120,7 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const cardWords = new Map([...portfolioCards].map((card) => [card, toWords([
     ...[...card.querySelectorAll('h3, h3 + p, span:first-child')].map((el) => el.textContent),
-    card.querySelector('img').nextElementSibling.textContent, card.dataset.keywords, kindWords[card.dataset.category]
+    card.querySelector('img').nextElementSibling.textContent, card.dataset.keywords, kindWords[card.dataset.category],
+    'fiber fibre \u092b\u093e\u0907\u092c\u0930' // every design is made of it
   ].join(' '))]));
 
   const setSearch = (open) => {
@@ -386,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
         shareTimer = setTimeout(() => { shareLabel.textContent = 'Share'; }, 2500);
       };
       if (navigator.share && !hasMouse) {
-        navigator.share({ title, text: title + ' by Sangam Fabricators', url }).catch(() => {}); // closed without sharing
+        navigator.share({ title, text: title + ' by Krishna Fiber', url }).catch(() => {}); // closed without sharing
         return;
       }
       try {
@@ -464,7 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const message = () =>
-      '*✨ NEW ENQUIRY — SANGAM FABRICATORS (LUCKNOW)*\n\n' +
+      '*✨ NEW ENQUIRY — KRISHNA FIBER (LUCKNOW)*\n\n' +
       '• *Client Name:* ' + nameInput.value.trim() + '\n' +
       '• *City:* ' + cityInput.value.trim() + '\n' +
       '• *Category:* ' + checkedValue('conciergeCategory') + '\n' +

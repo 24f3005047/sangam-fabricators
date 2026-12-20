@@ -1158,6 +1158,8 @@ input[type="radio"]:checked + div .radio-dot {
   section .mb-12, section .mb-16 { margin-bottom: 16px !important; }
   h2 { font-size: 20pt !important; break-after: avoid; }
   h3 { break-after: avoid; }
+  span.block:has(+ h2) { break-after: avoid; } /* the small line above a heading stays with it */
+  .wholesale-row > div { break-inside: avoid; }
 
   #portfolio .grid { grid-template-columns: repeat(3, 1fr) !important; gap: 12px !important; }
   .portfolio-card { display: block !important; break-inside: avoid; border: 1px solid #bbbbbb !important; border-radius: 8px; }

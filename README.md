@@ -1,4 +1,4 @@
-# Sangam Fabricators
+# Krishna Fiber
 
 Website for a fibre and resin workshop in Lucknow that makes god statues, wedding and event gates, portraits and wall reliefs to order. One static page, no database and no backend: enquiries open a pre-filled WhatsApp chat.
 
