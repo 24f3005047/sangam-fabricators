@@ -150,6 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
   saved = Array.isArray(saved) ? [...new Set(saved.map(toId))].filter((id) => designs.has(id)) : [];
 
   const phone = $('a[href^="tel:"]').getAttribute('href').replace(/\D/g, '');
+  // After a deploy every design has a small page of its own (see luxury.js)
+  const pageOf = (id) => (root.hasAttribute('data-design-pages') ? location.origin + '/design/' + id + '.html' : '');
   const menu = $('#savedMenu');
   const menuBtn = $('#savedBtn');
   const count = $('#savedCount');
@@ -180,11 +182,31 @@ document.addEventListener('DOMContentLoaded', () => {
         setSaved(id, false);
         ($('button', list) || menuBtn).focus({ preventScroll: true });
       });
-      item.append(photo, label, remove);
+      // The photo and name open the design
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'saved-open';
+      open.setAttribute('aria-label', 'Open ' + name);
+      open.append(photo, label);
+      open.addEventListener('click', () => {
+        closeMenu(false);
+        const card = designs.get(id);
+        const show = () => {
+          const opener = $('.card-open', card);
+          opener.focus({ preventScroll: true }); // the viewer gives the focus back here when it closes
+          opener.click();
+        };
+        if (card.style.display === 'none') {
+          $('.filter-btn[data-filter="all"]').click(); // a filter or search was hiding it
+          setTimeout(show, 80);
+        } else show();
+      });
+      item.append(open, remove);
       return item;
     }));
     $('.saved-ask', menu).href = 'https://wa.me/' + phone + '?text=' +
-      encodeURIComponent('Hi Krishna Fiber, I would like a quote for these designs:\n' + saved.map((id) => '• ' + nameOf(id)).join('\n'));
+      encodeURIComponent('Hi Krishna Fiber, I would like a quote for these designs:\n' +
+        saved.map((id) => '• ' + nameOf(id) + (pageOf(id) ? '\n  ' + pageOf(id) : '')).join('\n'));
   };
 
   const setSaved = (id, on) => {

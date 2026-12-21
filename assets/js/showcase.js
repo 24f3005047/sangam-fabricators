@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('.size-quote').addEventListener('click', () => {
     if (!design) return;
     document.dispatchEvent(new CustomEvent('quote:fill', {
-      detail: { category: design.kind, feet: goal, title: design.name }
+      detail: { category: design.kind, feet: goal, title: design.name, id: design.id }
     }));
   });
 
@@ -352,10 +352,11 @@ document.addEventListener('DOMContentLoaded', () => {
   openQuestion();
 
   // On paper every answer is open. Questions share a name so only one opens at a time; it is taken off meanwhile.
-  const questions = $$('.faq-item');
+  let questions = [];
   let wasOpen = [];
   window.addEventListener('beforeprint', () => {
-    if (!questions[0].hasAttribute('name')) return; // already opened for printing
+    if (questions.length && !questions[0].hasAttribute('name')) return; // already opened for printing
+    questions = $$('.faq-item'); // with any answers added from business.js
     wasOpen = questions.filter((q) => q.open);
     questions.forEach((q) => { q.removeAttribute('name'); q.open = true; });
   });
@@ -462,6 +463,65 @@ document.addEventListener('DOMContentLoaded', () => {
   if (text(info.gst)) addFact('GST number', text(info.gst));
   if (link(info.googleReviews)) addFact('Reviews', makeLink(link(info.googleReviews), 'Read our Google reviews'));
 
+  // Email, and your pages on other sites
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text(info.email)) ? text(info.email) : '';
+  const pages = [['Instagram', info.instagram], ['Facebook', info.facebook], ['YouTube', info.youtube], ['JustDial', info.justdial], ['IndiaMART', info.indiamart]]
+    .map(([name, url]) => [name, link(url)])
+    .filter(([, url]) => url);
+  const mailTo = (className) => {
+    const a = make('a', className, email);
+    a.href = 'mailto:' + email;
+    return a;
+  };
+  if (email) {
+    addFact('Email', mailTo('visit-link'));
+    const footerCall = $('footer a[data-phone-text]');
+    if (footerCall) {
+      const row = make('li');
+      row.append(mailTo('hover:text-[#3b82f6] transition-colors block'));
+      footerCall.closest('li').after(row);
+    }
+  }
+  if (pages.length) {
+    addFact('Find us on', ...pages.map(([name, url]) => makeLink(url, name)));
+    const footerPages = $('[data-footer-pages]');
+    footerPages.append(...pages.map(([name, url]) => {
+      const a = makeLink(url, name);
+      a.className = '';
+      return a;
+    }));
+    footerPages.hidden = false;
+  }
+
+  // More answers for "Common questions", each shown once it is written
+  const faqList = $('.faq-list');
+  [
+    ['leadTime', 'How long does an order take?'],
+    ['payment', 'How do I pay?'],
+    ['installation', 'Do you install the piece?'],
+    ['guarantee', 'Is there a guarantee?'],
+    ['rental', 'Do you rent out gates for events?']
+  ].forEach(([key, question]) => {
+    if (!faqList || !text(info[key])) return;
+    const item = make('details', 'faq-item');
+    item.setAttribute('name', 'faq');
+    item.append(make('summary', '', question), make('p', '', text(info[key])));
+    faqList.append(item);
+  });
+  if (text(info.prices) && $('#faqCost')) $('#faqCost').append(make('p', '', text(info.prices)));
+
+  // A festival or season notice, shown until its last day (by the date in India)
+  const notice = $('#seasonNotice');
+  const day = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date()).forEach((part) => { day[part.type] = part.value; });
+  const today = day.year + '-' + day.month + '-' + day.day;
+  const lastDay = text(info.noticeUntil);
+  if (notice && text(info.notice) && !(/^\d{4}-\d{2}-\d{2}$/.test(lastDay) && today > lastDay)) {
+    notice.textContent = text(info.notice);
+    notice.hidden = false;
+  }
+
   $('.shop-photos', visit).hidden = !photos.length;
   $('.reviews', visit).hidden = !reviews.length;
   facts.hidden = !facts.children.length;
@@ -483,6 +543,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (link(info.mapLink)) data.hasMap = link(info.mapLink);
     if (text(info.since)) data.foundingDate = text(info.since);
     if (text(info.owner)) data.founder = { '@type': 'Person', name: text(info.owner) };
+    if (email) data.email = email;
+    if (pages.length) data.sameAs = pages.map(([, url]) => url);
     schema.textContent = JSON.stringify(data);
   }
 });

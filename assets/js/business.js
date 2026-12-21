@@ -7,6 +7,9 @@ window.BUSINESS = {
   // Once set, every call and WhatsApp button on the site uses it.
   phone: '98389 36426',
 
+  // Email address for enquiries, shown beside the phone number, e.g. 'orders@yourdomain.in'
+  email: '',
+
   // Owner's name, shown next to the calling number
   owner: 'Surendra Kumar Verma',
 
@@ -25,6 +28,26 @@ window.BUSINESS = {
 
   // Link to your Google reviews page
   googleReviews: '',
+
+  // Your pages on other sites, as full links, e.g. 'https://www.instagram.com/yourpage'
+  instagram: '',
+  facebook: '',
+  youtube: '',
+  justdial: '',
+  indiamart: '',
+
+  // More answers for "Common questions". Each one appears there as soon as you write it.
+  leadTime: '',     // How long does an order take? e.g. 'A small statue takes about _ weeks, a gate about _ weeks.'
+  payment: '',      // How do I pay? e.g. 'Part in advance by UPI or bank transfer, the rest before delivery.'
+  installation: '', // Do you install the piece?
+  guarantee: '',    // Is there a guarantee?
+  rental: '',       // Do you rent out gates for events? Leave empty if you don't.
+  prices: '',       // A rough price guide, added to the answer to "How much will my piece cost?"
+
+  // A notice for a festival or season, shown just below the opening screen until the last day you give
+  // (year-month-day). Example: notice: 'Ganesh Chaturthi idols: book by 10 August', noticeUntil: '2027-08-10',
+  notice: '',
+  noticeUntil: '',
 
   // What real customers said. Ask them first. Example:
   // { text: 'Their exact words', name: 'Customer name', place: 'Kanpur' },

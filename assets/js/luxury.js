@@ -21,6 +21,18 @@ document.addEventListener('DOMContentLoaded', () => {
     el.textContent = phone.replace(/^(\d{2})(\d{5})(\d{5})$/, '+$1 $2 $3');
   });
 
+  // After a deploy every design also has a small page of its own (vercel-build.sh). Shared, it shows that
+  // design's photo and name in WhatsApp; in an enquiry it shows the workshop exactly which design is meant.
+  const designPages = document.documentElement.hasAttribute('data-design-pages');
+  const designPage = (id) => (designPages && id ? location.origin + '/design/' + id + '.html' : '');
+  document.querySelectorAll('.portfolio-card').forEach((card) => {
+    const ask = card.querySelector('a[href*="wa.me/"]');
+    const page = designPage(card.dataset.cutout);
+    if (!ask || !page || !ask.getAttribute('href').includes('?text=')) return;
+    const [start, message] = ask.getAttribute('href').split('?text=');
+    ask.href = start + '?text=' + encodeURIComponent(decodeURIComponent(message) + '\n' + page);
+  });
+
   // ==========================================================
   // COMPARISON SLIDER (mouse, touch and keyboard)
   // ==========================================================
@@ -210,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   let autoDetails = '';
   document.addEventListener('quote:fill', (e) => {
-    const { category, feet, title } = e.detail;
+    const { category, feet, title, id } = e.detail;
     const form = document.getElementById('conciergeForm');
     form.querySelectorAll('input[name="conciergeCategory"]').forEach((input) => {
       input.checked = input.value === formCategories[category];
@@ -223,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Never overwrite something the visitor typed
     const details = document.getElementById('projectDetails');
     if (!details.value.trim() || details.value === autoDetails) {
-      autoDetails = 'Similar to: ' + title;
+      autoDetails = 'Similar to: ' + title + (designPage(id) ? '\n' + designPage(id) : '');
       details.value = autoDetails;
     }
     form.dispatchEvent(new Event('input'));
@@ -368,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     part('.lightbox-quote').addEventListener('click', () => {
       closeFor(() => document.dispatchEvent(new CustomEvent('quote:fill', {
-        detail: { category: current.dataset.category, feet: feetOf(current), title: cardInfo(current).title }
+        detail: { category: current.dataset.category, feet: feetOf(current), title: cardInfo(current).title, id: current.dataset.cutout }
       })));
     });
     part('.lightbox-real').addEventListener('click', () => {
@@ -379,8 +391,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const shareLabel = part('.lightbox-share span');
     let shareTimer = null;
     part('.lightbox-share').addEventListener('click', async () => {
-      const url = location.origin + location.pathname + '#design-' + current.dataset.cutout;
+      const url = designPage(current.dataset.cutout) || location.origin + location.pathname + '#design-' + current.dataset.cutout;
       const title = cardInfo(current).title;
+      if (typeof window.gtag === 'function') window.gtag('event', 'design_share', { design: title });
       const say = (message) => {
         shareLabel.textContent = message;
         clearTimeout(shareTimer);
@@ -420,6 +433,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const nameInput = document.getElementById('clientName');
     const cityInput = document.getElementById('clientCity');
     const detailsInput = document.getElementById('projectDetails');
+    const qtyBox = conciergeForm.querySelector('.bulk-qty');
+    const qtyInput = document.getElementById('orderQty');
+    const budgetInput = document.getElementById('budget');
     const submitBtn = conciergeForm.querySelector('button[type="submit"]');
     const submitLabel = submitBtn.querySelector('span');
     const submitText = submitLabel.textContent;
@@ -454,6 +470,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkedValue = (name) =>
       conciergeForm.querySelector('input[name="' + name + '"]:checked').value;
 
+    // How many pieces is asked only for bulk orders
+    const isBulk = () => checkedValue('orderType').startsWith('Wholesale');
+    const showQty = () => { qtyBox.hidden = !isBulk(); };
+    conciergeForm.addEventListener('input', showQty);
+    conciergeForm.addEventListener('reset', () => setTimeout(showQty));
+    showQty(); // browsers can restore an old choice on reload
+
     // Optional date, from today on
     const neededBy = document.getElementById('neededBy');
     const today = new Date();
@@ -470,8 +493,12 @@ document.addEventListener('DOMContentLoaded', () => {
       '• *City:* ' + cityInput.value.trim() + '\n' +
       '• *Category:* ' + checkedValue('conciergeCategory') + '\n' +
       '• *Approx Scale:* ' + scaleText() + '\n' +
+      '• *Finish:* ' + checkedValue('finish') + '\n' +
+      '• *Placement:* ' + checkedValue('placement') + '\n' +
       '• *Order Volume:* ' + checkedValue('orderType') + '\n' +
+      (isBulk() && qtyInput.value.trim() ? '• *Quantity:* ' + qtyInput.value.trim() + '\n' : '') +
       '• *Needed By:* ' + dateText() + '\n' +
+      (budgetInput.value.trim() ? '• *Budget:* ' + budgetInput.value.trim() + '\n' : '') +
       '• *Requirement Details:* ' + (detailsInput.value.trim() || 'Custom reference discussion') + '\n\n' +
       '_Please send me a quote. I can share a reference photo or sketch here._';
 
@@ -488,6 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
     conciergeForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (submitBtn.classList.contains('is-sending')) return;
+      if (typeof window.gtag === 'function') window.gtag('event', 'quote_form_sent', { category: checkedValue('conciergeCategory'), size: scaleText() });
 
       const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message());
 
@@ -939,4 +967,20 @@ document.addEventListener('DOMContentLoaded', () => {
       card.addEventListener('mouseleave', () => { last = null; });
     });
   }
+
+  // ==========================================================
+  // VISIT COUNTING: once Google Analytics is switched on (index.html), taps on WhatsApp and
+  // call buttons are counted too, with the design they were about
+  // ==========================================================
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href*="wa.me/"], a[href^="tel:"]');
+    if (!link || typeof window.gtag !== 'function') return;
+    const card = link.closest('.portfolio-card');
+    const viewer = link.closest('#lightbox');
+    const area = link.closest('section[id], dialog[id], footer, .saved-menu, .floating-actions-dock');
+    window.gtag('event', link.href.startsWith('tel:') ? 'call_tap' : 'whatsapp_tap', {
+      design: card ? card.querySelector('h3').textContent.trim() : viewer ? viewer.querySelector('h2').textContent.trim() : '',
+      place: !area ? '' : area.matches('.floating-actions-dock') ? 'floating buttons' : area.matches('footer') ? 'footer' : area.id
+    });
+  });
 });

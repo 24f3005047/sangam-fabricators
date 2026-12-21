@@ -197,6 +197,29 @@
   .footer-end > div { column-gap: 20px; }
 }
 
+/* ---------- Quote form: finish and place ---------- */
+.choice { padding: 14px 8px; }
+@media (min-width: 640px) { .choice-grid { grid-template-columns: repeat(3, 1fr); } }
+.choice-grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+/* ---------- Saved designs: the photo and name open the design ---------- */
+.saved-list .saved-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; width: auto; height: auto; border-radius: 10px; color: inherit; text-align: left; }
+@media (hover: hover) { .saved-list .saved-open:hover { background: none; color: var(--accent-blue); } }
+[data-theme='light'] .saved-list .saved-open { color: inherit; }
+@media (hover: hover) { [data-theme='light'] .saved-list .saved-open:hover { color: #1d4ed8; } }
+
+/* ---------- Festival or season notice (business.js) ---------- */
+.season-notice { margin: 0; padding: 14px 24px; border-bottom: 1px solid rgba(59, 130, 246, 0.35); background: linear-gradient(90deg, rgba(29, 78, 216, 0.22), rgba(37, 99, 235, 0.38), rgba(29, 78, 216, 0.22)); color: #ffffff; font: 600 0.8125rem/1.5 var(--font-mono); letter-spacing: 0.12em; text-align: center; text-transform: uppercase; }
+[data-theme='light'] .season-notice { border-color: rgba(37, 99, 235, 0.3); background: #dbe7ff; color: #0b1220; }
+
+/* ---------- Footer: privacy link, and your pages elsewhere (business.js) ---------- */
+.footer-privacy { display: inline-block; margin-left: 14px; padding: 6px 0; }
+.footer-pages { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.footer-pages[hidden] { display: none; }
+.footer-pages a { padding: 8px 0; color: #9aa0a6; transition: color 0.2s ease; }
+.footer-pages a:hover { color: var(--accent-blue); }
+[data-theme='light'] .footer-pages a { color: #4a5568; }
+
 /* ---------- Last line of the closing section ---------- */
 .made-dot { display: inline-block; margin-right: 12px; }
 

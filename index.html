@@ -11,6 +11,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.sketchfab.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; frame-src https://sketchfab.com; connect-src 'self' https://*.sketchfab.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#020204">
+  <meta name="apple-mobile-web-app-title" content="Krishna Fiber">
   
   <!-- Open Graph / Social Meta Tags -->
   <meta property="og:title" content="Krishna Fiber - Custom Sculptures & Grand Entrances">
@@ -261,6 +262,9 @@
       </div>
 
     </section>
+
+    <!-- A festival or season notice from business.js; hidden until one is written there -->
+    <p id="seasonNotice" class="season-notice" hidden></p>
 
     <!-- Infinite Capability Marquee Strip -->
     <section class="marquee-strip py-6 bg-[#0c0e14] border-b border-white/[0.06] overflow-hidden" aria-label="What we make">
@@ -738,7 +742,7 @@
             <summary>How heavy is a fibre statue or gate?</summary>
             <p>Roughly 80% lighter than the same piece in stone. A 20-foot entrance gate can be put up by four people, without a crane.</p>
           </details>
-          <details class="faq-item" name="faq">
+          <details class="faq-item" name="faq" id="faqCost">
             <summary>How much will my piece cost?</summary>
             <p>It depends on the size, detail, finish and quantity. Fill in the form below or send a reference on WhatsApp, and we will quote for your exact piece.</p>
           </details>
@@ -816,8 +820,76 @@
             </div>
           </div>
           <div>
+            <div id="finishLabel" class="block font-mono text-xs uppercase tracking-widest text-[#3b82f6] mb-4">
+              Step 3: Which finish?
+            </div>
+            <div role="radiogroup" aria-labelledby="finishLabel" class="choice-grid grid grid-cols-2 gap-4">
+              <label class="cursor-pointer">
+                <input type="radio" name="finish" value="Not sure yet" checked class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Not sure yet</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="finish" value="Stone look" class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Stone look</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="finish" value="Bronze look" class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Bronze look</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="finish" value="Gold look" class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Gold look</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="finish" value="Marble look" class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Marble look</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="finish" value="Painted colours" class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Painted colours</span>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div>
+            <div id="placementLabel" class="block font-mono text-xs uppercase tracking-widest text-[#3b82f6] mb-4">
+              Step 4: Where will it stand?
+            </div>
+            <div role="radiogroup" aria-labelledby="placementLabel" class="choice-grid choice-grid-3 grid grid-cols-2 gap-4">
+              <label class="cursor-pointer">
+                <input type="radio" name="placement" value="Not sure yet" checked class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Not sure yet</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="placement" value="Indoors" class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Indoors</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="placement" value="Outdoors" class="peer sr-only">
+                <div class="choice p-4 rounded-xl border border-white/10 peer-checked:border-[#3b82f6] peer-checked:bg-[#3b82f6]/10 text-center transition-all">
+                  <span class="text-xs font-mono uppercase tracking-wider block text-white">Outdoors</span>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div>
             <div id="step3Label" class="block font-mono text-xs uppercase tracking-widest text-[#3b82f6] mb-4">
-              Step 3: One piece or a bulk order?
+              Step 5: One piece or a bulk order?
             </div>
             <div role="radiogroup" aria-labelledby="step3Label" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label class="cursor-pointer">
@@ -841,6 +913,10 @@
                 </div>
               </label>
             </div>
+            <div class="bulk-qty mt-4" hidden>
+              <label for="orderQty" class="block font-mono text-xs uppercase tracking-widest text-white/80 mb-2 cursor-pointer">How many pieces or sets?</label>
+              <input type="text" id="orderQty" inputmode="numeric" maxlength="30" placeholder="e.g. 10 gates" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#3b82f6]">
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
@@ -851,10 +927,15 @@
               <label for="clientCity" class="block font-mono text-xs uppercase tracking-widest text-white/80 mb-2 cursor-pointer">City / Location</label>
               <input type="text" id="clientCity" autocomplete="address-level2" required maxlength="100" placeholder="e.g. Lucknow, Kanpur, Delhi" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#3b82f6]">
             </div>
-            <div class="sm:col-span-2">
+            <div>
               <label for="neededBy" class="block font-mono text-xs uppercase tracking-widest text-white/80 mb-2 cursor-pointer">Needed By (Optional)</label>
               <input type="date" id="neededBy" aria-describedby="dateHint">
               <p id="dateHint" class="field-hint">For a wedding, festival or opening, tell us the date so we can say early whether it is possible.</p>
+            </div>
+            <div>
+              <label for="budget" class="block font-mono text-xs uppercase tracking-widest text-white/80 mb-2 cursor-pointer">Budget (Optional)</label>
+              <input type="text" id="budget" maxlength="40" placeholder="e.g. ₹50,000" aria-describedby="budgetHint" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#3b82f6]">
+              <p id="budgetHint" class="field-hint">A rough figure helps us suggest the right size and finish.</p>
             </div>
             <div class="sm:col-span-2">
               <label for="projectDetails" class="block font-mono text-xs uppercase tracking-widest text-white/80 mb-2 cursor-pointer">Describe Your Reference Image or Requirement</label>
@@ -937,6 +1018,7 @@
           <div class="mt-4 font-mono text-[11px] text-[#3b82f6] tracking-widest uppercase">
             Sitapur Road, Lucknow • Uttar Pradesh, India
           </div>
+          <div class="footer-pages" data-footer-pages hidden></div>
         </div>
         <div>
           <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-white mb-4">Our Capabilities</h3>
@@ -961,7 +1043,7 @@
       </div>
       <div class="pt-8 text-[11px] font-mono text-[#8b9096]">3D model: <a href="https://sketchfab.com/3d-models/antique-ganesha-46f25917718e48338536689c48b160d5" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">Antique Ganesha</a> by inciprocal, on Sketchfab</div>
       <div class="footer-end pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#8b9096]">
-        <div>&copy; <span data-year>2026</span> KRISHNA FIBER (FIBRECRAFT). ALL RIGHTS RESERVED.</div>
+        <div>&copy; <span data-year>2026</span> KRISHNA FIBER (FIBRECRAFT). ALL RIGHTS RESERVED. <a href="privacy.html" class="footer-privacy hover:text-white transition-colors">PRIVACY</a></div>
         <div class="flex items-center gap-6">
           <span>DESIGNED BY OM SHIV VERMA</span>
           <a href="#heroMuseum" id="backToTopBtn" class="hover:text-white transition-colors cursor-pointer">BACK TO TOP ↑</a>
@@ -997,7 +1079,7 @@
     <!-- Direct Phone Call 3D Button -->
     <a href="tel:+919838936426" class="float-btn float-btn-call" aria-label="Call Krishna Fiber Factory Directly">
       <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:relative; z-index:10;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-      <span class="float-tooltip">Call Factory Direct</span>
+      <span class="float-tooltip">Call <span data-phone-text>+91 98389 36426</span></span>
     </a>
 
     <!-- Direct WhatsApp Texting 3D Button -->

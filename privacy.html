@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy | Krishna Fiber</title>
+  <meta name="description" content="How the Krishna Fiber website handles your details: no accounts, nothing kept on a server, and enquiries go through your own WhatsApp.">
+  <link rel="canonical" href="https://krishna-fiber.vercel.app/privacy.html">
+  
+  <!-- Security Meta Tags -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#020204">
+  
+  <!-- Favicon & Web Manifest -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/site.webmanifest">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/luxury.css">
+  <link rel="stylesheet" href="/assets/css/tailwind.css">
+  <link rel="stylesheet" href="/assets/css/theme-light.css">
+
+  <!-- Saved theme, set before anything is drawn. Dark is the default. -->
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#ffffff';
+      }
+    } catch (e) {}
+  </script>
+  
+  <style>
+    .privacy { max-width: 42rem; margin: 0 auto; padding: 120px 24px 96px; font-family: var(--font-sans); }
+    .privacy h1 { font-family: var(--font-display); font-size: clamp(2rem, 6vw, 3rem); letter-spacing: 0.04em; text-transform: uppercase; }
+    .privacy h2 { margin-top: 40px; font-family: var(--font-display); font-size: 1.125rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .privacy p { margin-top: 12px; color: #b4bac2; font-size: 1rem; line-height: 1.7; }
+    .privacy .lead { margin-top: 20px; color: #f4f3ef; font-size: 1.125rem; }
+    .privacy a { color: #3b82f6; text-decoration: underline; text-underline-offset: 4px; }
+    .privacy .small { margin-top: 48px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #8b9096; }
+    .privacy-brand { position: absolute; top: 32px; left: 24px; display: flex; align-items: center; gap: 12px; color: #ffffff; }
+    .privacy-brand span:first-child { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 2px; color: #3b82f6; font-weight: 700; font-size: 1.25rem; }
+    .privacy-brand span:last-child { font-family: var(--font-display); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    [data-theme='light'] .privacy p { color: #4a5568; }
+    [data-theme='light'] .privacy .lead, [data-theme='light'] .privacy-brand { color: #0b1220; }
+    [data-theme='light'] .privacy-brand span:first-child { border-color: rgba(15, 23, 42, 0.2); }
+  </style>
+</head>
+<body class="bg-[#020204] text-white antialiased min-h-screen relative">
+  <a href="/" class="privacy-brand"><span>K</span><span>Krishna Fiber</span></a>
+
+  <main class="privacy">
+    <h1>Privacy</h1>
+    <p class="lead">This website shows our work and helps you send us an enquiry. It has no accounts or sign-ups, and it keeps none of your details on a server.</p>
+
+    <h2>When you contact us</h2>
+    <p>The quote form and the WhatsApp buttons only prepare a message in your own WhatsApp. Nothing is sent until you press send there, and calls go from your own phone.</p>
+    <p>We use what you send us, such as your name, city, number, photos and message, only to answer your enquiry and handle your order. We don't sell it.</p>
+
+    <h2>Saved designs and your theme</h2>
+    <p>The designs you save with the heart, and your choice of light or dark mode, are kept in your own browser. They are never sent to us, and clearing your browser's data removes them.</p>
+
+    <h2>Other services</h2>
+    <p>The site loads its fonts from Google Fonts and, on most devices, a 3D statue from Sketchfab. Messages go through WhatsApp. Each of these has its own privacy policy. Like any website, our host keeps technical logs, such as IP addresses, to run the site and keep it safe.</p>
+
+    <h2>Visit counts</h2>
+    <p>If we switch on Google Analytics, it uses cookies to count visits and taps on buttons, so we can see which designs people like. It doesn't tell us your name or number.</p>
+
+    <h2>Questions</h2>
+    <p>Call or WhatsApp us on <a href="tel:+919838936426">+91 98389 36426</a>.</p>
+
+    <p class="small">Krishna Fiber, Sitapur Road, Lucknow · Updated December 2026</p>
+    <p><a href="/">Back to the website</a></p>
+  </main>
+
+  <!-- The number set in business.js, as on the main page -->
+  <script src="/assets/js/business.js"></script>
+  <script>
+    (function () {
+      var number = String((window.BUSINESS || {}).phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(\d{10})$/, '91$1');
+      if (!/^\d{11,15}$/.test(number)) return;
+      document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
+        a.href = 'tel:+' + number;
+        a.textContent = ('+' + number).replace(/^\+(\d{2})(\d{5})(\d{5})$/, '+$1 $2 $3');
+      });
+    })();
+  </script>
+</body>
+</html>
