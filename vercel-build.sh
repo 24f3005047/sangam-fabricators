@@ -27,12 +27,25 @@ rm -rf dist
 mkdir dist
 cp -r index.html 404.html privacy.html favicon.svg robots.txt sitemap.xml site.webmanifest assets dist/
 
-# A small page for every design, so a shared design shows its own picture and name (see README)
+# A small page for every design, so a shared design shows its own picture and name (see README).
+# The site works without them, so a problem here never stops a deploy.
+pages="dist/index.html dist/privacy.html dist/robots.txt"
 mkdir dist/design
-awk -v out=dist/design -f scripts/design-pages.awk index.html
-sed -i 's#<html lang="en">#<html lang="en" data-design-pages>#' dist/index.html
+if awk -v out=dist/design -f scripts/design-pages.awk index.html && ls dist/design/*.html >/dev/null 2>&1; then
+  sed -i 's#<html lang="en">#<html lang="en" data-design-pages>#' dist/index.html
+  pages="$pages dist/design/*.html"
+else
+  echo "Note: the design pages were left out. Shared designs open on the main page instead."
+  rm -rf dist/design
+fi
 
+# $pages is left unquoted on purpose: it is a list, and holds a * to fill in
 if [ -n "$VERCEL_PROJECT_PRODUCTION_URL" ]; then
-  sed -i "s#https://krishna-fiber\.vercel\.app#https://$VERCEL_PROJECT_PRODUCTION_URL#g" \
-    dist/index.html dist/privacy.html dist/robots.txt dist/sitemap.xml dist/design/*.html
+  sed -i "s#https://krishna-fiber\.vercel\.app#https://$VERCEL_PROJECT_PRODUCTION_URL#g" $pages dist/sitemap.xml
+else
+  # The real address is unknown. No link is better than one that may lead to somebody else's site.
+  echo "Note: the site's address is unknown, so shared links will show no picture. On Vercel, turn on"
+  echo "Environment Variables > Enable access to System Environment Variables, then deploy again."
+  sed -i '/https:\/\/krishna-fiber\.vercel\.app/d' $pages
+  rm dist/sitemap.xml
 fi

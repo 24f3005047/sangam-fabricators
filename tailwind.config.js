@@ -1,6 +1,6 @@
 // Used only to rebuild assets/css/tailwind.css (see README)
 module.exports = {
-  content: ['./index.html', './404.html', './assets/js/luxury.js'],
+  content: ['./index.html', './404.html', './privacy.html', './assets/js/luxury.js'],
   future: {
     // Hover styles only apply with a real mouse, so they don't stick after a tap
     hoverOnlyWhenSupported: true

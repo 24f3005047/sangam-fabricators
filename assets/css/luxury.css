@@ -55,20 +55,6 @@ body {
   outline-offset: 3px;
 }
 
-input[type="radio"]:checked + div .radio-dot {
-  background: var(--accent-blue);
-  box-shadow: inset 0 0 0 3px var(--bg-dark);
-}
-
-.radio-dot {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1px solid var(--accent-blue);
-  transition: background-color 0.2s ease;
-}
-
 #scaleDisplay {
   flex-shrink: 0;
   white-space: nowrap;

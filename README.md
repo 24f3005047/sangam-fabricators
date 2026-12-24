@@ -35,9 +35,9 @@ It is one static page, with no database and no backend.
 ## Deploying on Vercel
 
 1. Push this repository to GitHub.
-2. On [vercel.com/new](https://vercel.com/new), import the repository and press **Deploy**. `vercel.json` already holds every setting.
+2. On [vercel.com/new](https://vercel.com/new), import the repository and press **Deploy**. `vercel.json` already holds every setting. The project name you choose there becomes the address, for example `krishna-fiber.vercel.app` if it is free.
 
-Each later push to `main` updates the site. The build writes the project's real address into the share previews and sitemap.
+Each later push to `main` updates the site. The build writes the project's real address into the share previews and sitemap. It gets the address from Vercel's System Environment Variables, which are on for new projects; without them the site still works, but shared links show no picture.
 
 Vercel's free Hobby plan is for personal or non-commercial use ([terms](https://vercel.com/legal/terms), section 4). This project fits for as long as it stays what the first lines above say. If it ever takes orders, advertises somebody's products or is paid for, it needs a paid plan or another host.
 
