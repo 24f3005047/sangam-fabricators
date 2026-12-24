@@ -1,4 +1,4 @@
-// Theme switch, magnetic Enquire button, gliding filter pill, photo skeletons,
+// Theme switch, magnetic Imagine button, gliding filter pill, photo skeletons,
 // saved designs (liquid heart + menu) and hold-to-confirm buttons. Runs after luxury.js.
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -50,9 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================
-  // MAGNETIC ENQUIRE BUTTON
+  // MAGNETIC IMAGINE BUTTON
   // ==========================================================
-  const magnet = $('#enquireBtn');
+  const magnet = $('#imagineBtn');
   if (magnet && hasMouse && !calm) {
     const label = $('span', magnet);
     const reach = 60; // pixels around the button where it starts to pull
@@ -149,9 +149,8 @@ document.addEventListener('DOMContentLoaded', () => {
   try { saved = JSON.parse(store.get('savedDesigns')) || []; } catch { /* unreadable, start empty */ }
   saved = Array.isArray(saved) ? [...new Set(saved.map(toId))].filter((id) => designs.has(id)) : [];
 
-  const phone = $('a[href^="tel:"]').getAttribute('href').replace(/\D/g, '');
   // After a deploy every design has a small page of its own (see luxury.js)
-  const pageOf = (id) => (root.hasAttribute('data-design-pages') ? location.origin + '/design/' + id + '.html' : '');
+  const pageOf = (id) => location.origin + (root.hasAttribute('data-design-pages') ? '/design/' + id + '.html' : location.pathname + '#design-' + id);
   const menu = $('#savedMenu');
   const menuBtn = $('#savedBtn');
   const count = $('#savedCount');
@@ -204,9 +203,6 @@ document.addEventListener('DOMContentLoaded', () => {
       item.append(open, remove);
       return item;
     }));
-    $('.saved-ask', menu).href = 'https://wa.me/' + phone + '?text=' +
-      encodeURIComponent('Hi Krishna Fiber, I would like a quote for these designs:\n' +
-        saved.map((id) => '• ' + nameOf(id) + (pageOf(id) ? '\n  ' + pageOf(id) : '')).join('\n'));
   };
 
   const setSaved = (id, on) => {
@@ -238,6 +234,27 @@ document.addEventListener('DOMContentLoaded', () => {
     $('img', card).parentElement.append(heart);
   });
   drawSaved();
+
+  // ----- The list as text, with a link to each design: the phone's share menu, or copied on a computer -----
+  const shareBtn = $('.saved-share', menu);
+  const shareBtnText = shareBtn.textContent;
+  let shareBtnTimer = null;
+  shareBtn.addEventListener('click', async () => {
+    const text = 'Designs I like on Krishna Fiber, a personal project by Om Shiv Verma:\n' +
+      saved.map((id) => '• ' + nameOf(id) + '\n  ' + pageOf(id)).join('\n');
+    if (navigator.share && !hasMouse) {
+      navigator.share({ title: 'Krishna Fiber', text }).catch(() => {}); // closed without sharing
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      shareBtn.textContent = 'List copied';
+    } catch {
+      shareBtn.textContent = 'Could not copy the list';
+    }
+    clearTimeout(shareBtnTimer);
+    shareBtnTimer = setTimeout(() => { shareBtn.textContent = shareBtnText; }, 2500);
+  });
 
   // ----- Menu -----
   let hideTimer;
@@ -289,9 +306,9 @@ document.addEventListener('DOMContentLoaded', () => {
       menu.focus({ preventScroll: true }); // the button goes away with the list
     },
     form: () => {
-      const form = $('#conciergeForm');
+      const form = $('#ideaForm');
       form.reset();
-      $$('#scaleSlider, #clientName, #clientCity', form).forEach((field) => field.dispatchEvent(new Event('input')));
+      $('#scaleSlider', form).dispatchEvent(new Event('input'));
     }
   };
   $$('.hold-btn').forEach((button) => {

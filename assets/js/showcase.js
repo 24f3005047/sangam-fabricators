@@ -1,5 +1,5 @@
-// Real-size viewer, sketch-to-statue scroll scene, card glow, and the workshop section
-// that fills itself from business.js. Runs after luxury.js.
+// Real-size viewer, sketch-to-statue scroll scene, card glow, material layers and the round
+// buttons that step aside. Runs after luxury.js.
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ft <= 3) return 'Small enough for a home temple or a table.';
     if (ft <= 4) return 'About chest height on a grown person.';
     if (ft <= 6) return 'About as tall as a person.';
-    if (ft <= 9) return 'Taller than a person, and it fits under most ceilings. Measure yours first.';
+    if (ft <= 9) return 'Taller than a person, but it still fits under most ceilings.';
     const floors = Math.round(ft / 5) / 2;
     return `About as tall as ${floors === 1 ? 'one floor' : floors + ' floors'} of a house, and ` +
       `${Math.round((ft / PERSON) * 10) / 10} times the height of the person shown.`;
@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     slider.setAttribute('aria-valuetext', label.replace('ft', 'feet'));
     $('.size-number').textContent = label;
     $('.size-words').textContent = compare(goal);
-    $('.size-quote span').textContent = 'Get a quote at ' + label;
+    $('.size-idea span').textContent = 'Imagine it at ' + label;
   };
   const setFeet = (ft) => {
     describe(ft);
@@ -198,9 +198,9 @@ document.addEventListener('DOMContentLoaded', () => {
     choose(e.detail.id, e.detail.feet);
     $('.size-layout', size).scrollIntoView({ block: window.innerWidth < 1024 ? 'start' : 'center' });
   });
-  $('.size-quote').addEventListener('click', () => {
+  $('.size-idea').addEventListener('click', () => {
     if (!design) return;
-    document.dispatchEvent(new CustomEvent('quote:fill', {
+    document.dispatchEvent(new CustomEvent('idea:fill', {
       detail: { category: design.kind, feet: goal, title: design.name, id: design.id }
     }));
   });
@@ -303,11 +303,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================
-  // THE FLOATING CALL BUTTONS STEP ASIDE FOR ANYTHING THAT CAN BE TAPPED BENEATH THEM
+  // THE ROUND BUTTONS STEP ASIDE FOR ANYTHING THAT CAN BE TAPPED BENEATH THEM
   // ==========================================================
   const dock = $('.floating-actions-dock');
   const beneath = new Set();
-  const controls = $$('.filter-btn, .search, .portfolio-card a, .size-panel, .layer-row, #wholesale a, #conciergeForm, .finale-content a, footer a');
+  const controls = $$('.filter-btn, .search, .portfolio-card a, .size-panel, .layer-row, #project a, #ideaForm, .finale-content a, footer a');
   let dockWatch = null;
   let dockTimer = null;
   const watchDock = () => {
@@ -348,7 +348,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (question && question.matches('details')) question.open = true;
   };
   window.addEventListener('hashchange', openQuestion);
-  $$('a[href="#faqDelivery"]').forEach((a) => a.addEventListener('click', () => { $('#faqDelivery').open = true; }));
   openQuestion();
 
   // On paper every answer is open. Questions share a name so only one opens at a time; it is taken off meanwhile.
@@ -356,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let wasOpen = [];
   window.addEventListener('beforeprint', () => {
     if (questions.length && !questions[0].hasAttribute('name')) return; // already opened for printing
-    questions = $$('.faq-item'); // with any answers added from business.js
+    questions = $$('.faq-item');
     wasOpen = questions.filter((q) => q.open);
     questions.forEach((q) => { q.removeAttribute('name'); q.open = true; });
   });
@@ -366,185 +365,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const year = String(new Date().getFullYear());
   $$('[data-year]').forEach((el) => { if (year > el.textContent) el.textContent = year; });
-
-  // ==========================================================
-  // WORKSHOP DETAILS FROM business.js (empty ones stay hidden)
-  // ==========================================================
-  const info = window.BUSINESS || {};
-  const text = (value) => (typeof value === 'string' ? value.trim() : '');
-  const link = (value) => (/^https?:\/\//i.test(text(value)) ? text(value) : '');
-  const make = (tag, className, content) => {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (content) el.textContent = content;
-    return el;
-  };
-  const makeLink = (href, label) => {
-    const a = make('a', 'visit-link', label);
-    a.href = href;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    return a;
-  };
-
-  // "Open now" by the clock in India, wherever the visitor is
-  const openStatus = () => {
-    const minutes = (time) => {
-      const m = /^(\d{1,2}):(\d{2})$/.exec(text(time));
-      return m ? m[1] * 60 + Number(m[2]) : NaN;
-    };
-    const opens = minutes(info.opens);
-    const closes = minutes(info.closes);
-    if (!(opens < closes)) return null;
-    const say = (mins) => {
-      const hour = Math.floor(mins / 60);
-      return (hour % 12 || 12) + (mins % 60 ? ':' + String(mins % 60).padStart(2, '0') : '') + (hour < 12 ? ' am' : ' pm');
-    };
-    const parts = {};
-    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-      .formatToParts(new Date()).forEach((part) => { parts[part.type] = part.value; });
-    const now = parts.hour * 60 + Number(parts.minute);
-    const off = (info.closedOn || []).map((day) => String(day).toLowerCase());
-    const open = !off.includes(parts.weekday.toLowerCase()) && now >= opens && now < closes;
-    return {
-      open,
-      now: open ? 'Open now, until ' + say(closes) : 'Closed right now',
-      hours: say(opens) + ' to ' + say(closes) + (off.length ? ', closed ' + info.closedOn.join(' and ') : ', every day')
-    };
-  };
-
-  const visit = $('#visit');
-  const reviews = (info.reviews || []).filter((r) => r && text(r.text) && text(r.name));
-  const photos = (info.photos || []).filter((p) => p && text(p.file));
-  const status = openStatus();
-
-  photos.forEach((p) => {
-    const figure = make('figure', 'shop-photo');
-    const img = make('img');
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.src = text(p.file);
-    img.alt = text(p.caption) || 'From our workshop';
-    img.addEventListener('error', () => figure.remove()); // a wrong file name leaves no broken box
-    figure.append(img);
-    if (text(p.caption)) figure.append(make('figcaption', '', text(p.caption)));
-    $('.shop-photos', visit).append(figure);
-  });
-
-  reviews.forEach((r) => {
-    const figure = make('figure', 'review card-clean');
-    figure.append(make('blockquote', '', text(r.text)));
-    const who = make('figcaption');
-    who.append(make('strong', '', text(r.name)));
-    if (text(r.place)) who.append(make('span', '', text(r.place)));
-    figure.append(who);
-    $('.reviews', visit).append(figure);
-  });
-
-  const facts = $('.visit-facts', visit);
-  const addFact = (label, ...content) => {
-    const row = make('div');
-    const value = make('dd');
-    value.append(...content);
-    row.append(make('dt', '', label), value);
-    facts.append(row);
-  };
-  if (text(info.owner)) {
-    addFact('Owner', text(info.owner));
-    $$('[data-owner]').forEach((el) => { el.textContent = text(info.owner); });
-  }
-  if (text(info.address)) addFact('Workshop', text(info.address), ...(link(info.mapLink) ? [makeLink(link(info.mapLink), 'Open in Google Maps')] : []));
-  if (status) {
-    addFact('Hours', status.hours);
-    const badge = make('p', 'open-badge' + (status.open ? ' is-open' : ''), status.now);
-    $('#wholesale [data-phone-text]').after(badge);
-  }
-  if (text(info.since)) addFact('Working since', text(info.since));
-  if (text(info.gst)) addFact('GST number', text(info.gst));
-  if (link(info.googleReviews)) addFact('Reviews', makeLink(link(info.googleReviews), 'Read our Google reviews'));
-
-  // Email, and your pages on other sites
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text(info.email)) ? text(info.email) : '';
-  const pages = [['Instagram', info.instagram], ['Facebook', info.facebook], ['YouTube', info.youtube], ['JustDial', info.justdial], ['IndiaMART', info.indiamart]]
-    .map(([name, url]) => [name, link(url)])
-    .filter(([, url]) => url);
-  const mailTo = (className) => {
-    const a = make('a', className, email);
-    a.href = 'mailto:' + email;
-    return a;
-  };
-  if (email) {
-    addFact('Email', mailTo('visit-link'));
-    const footerCall = $('footer a[data-phone-text]');
-    if (footerCall) {
-      const row = make('li');
-      row.append(mailTo('hover:text-[#3b82f6] transition-colors block'));
-      footerCall.closest('li').after(row);
-    }
-  }
-  if (pages.length) {
-    addFact('Find us on', ...pages.map(([name, url]) => makeLink(url, name)));
-    const footerPages = $('[data-footer-pages]');
-    footerPages.append(...pages.map(([name, url]) => {
-      const a = makeLink(url, name);
-      a.className = '';
-      return a;
-    }));
-    footerPages.hidden = false;
-  }
-
-  // More answers for "Common questions", each shown once it is written
-  const faqList = $('.faq-list');
-  [
-    ['leadTime', 'How long does an order take?'],
-    ['payment', 'How do I pay?'],
-    ['installation', 'Do you install the piece?'],
-    ['guarantee', 'Is there a guarantee?'],
-    ['rental', 'Do you rent out gates for events?']
-  ].forEach(([key, question]) => {
-    if (!faqList || !text(info[key])) return;
-    const item = make('details', 'faq-item');
-    item.setAttribute('name', 'faq');
-    item.append(make('summary', '', question), make('p', '', text(info[key])));
-    faqList.append(item);
-  });
-  if (text(info.prices) && $('#faqCost')) $('#faqCost').append(make('p', '', text(info.prices)));
-
-  // A festival or season notice, shown until its last day (by the date in India)
-  const notice = $('#seasonNotice');
-  const day = {};
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' })
-    .formatToParts(new Date()).forEach((part) => { day[part.type] = part.value; });
-  const today = day.year + '-' + day.month + '-' + day.day;
-  const lastDay = text(info.noticeUntil);
-  if (notice && text(info.notice) && !(/^\d{4}-\d{2}-\d{2}$/.test(lastDay) && today > lastDay)) {
-    notice.textContent = text(info.notice);
-    notice.hidden = false;
-  }
-
-  $('.shop-photos', visit).hidden = !photos.length;
-  $('.reviews', visit).hidden = !reviews.length;
-  facts.hidden = !facts.children.length;
-  visit.hidden = !(photos.length || reviews.length || facts.children.length);
-  $$('[data-visit-link]').forEach((el) => { el.hidden = visit.hidden; }); // "About" in the menus
-
-  // Tell search engines the same facts
-  const schema = $('script[type="application/ld+json"]');
-  if (schema) {
-    const data = JSON.parse(schema.textContent);
-    data.telephone = $('a[href^="tel:"]').getAttribute('href').slice(4);
-    if (text(info.address)) {
-      // The city has its own field, so it is cut from the street line
-      const address = text(info.address).replace(/\s*\n\s*/g, ', ');
-      const pin = /\b[1-9]\d{2}\s?\d{3}\b/.exec(address);
-      data.address.streetAddress = address.replace(/,\s*Lucknow\b.*$/i, '');
-      if (pin) data.address.postalCode = pin[0].replace(/\s/, '');
-    }
-    if (link(info.mapLink)) data.hasMap = link(info.mapLink);
-    if (text(info.since)) data.foundingDate = text(info.since);
-    if (text(info.owner)) data.founder = { '@type': 'Person', name: text(info.owner) };
-    if (email) data.email = email;
-    if (pages.length) data.sameAs = pages.map(([, url]) => url);
-    schema.textContent = JSON.stringify(data);
-  }
 });

@@ -1,7 +1,7 @@
 # Writes a small page for every design card in index.html. Run by vercel-build.sh:
 #   awk -v out=dist/design -f scripts/design-pages.awk index.html
-# A link to /design/<id>.html shows that design's photo and name when it is shared on WhatsApp,
-# then opens the design on the main page. The picture is assets/images/share/<id>.jpg, or the
+# A link to /design/<id>.html shows that design's picture and name when it is shared, then opens
+# the design on the main page. The picture is assets/images/previews/<id>.jpg, or the
 # site's own share picture when a design has none yet. <id> is the card's data-cutout name.
 
 function attr(s) { gsub(/"/, "\\&quot;", s); return s }
@@ -9,8 +9,8 @@ function inner(s) { sub(/^[^>]*>/, "", s); sub(/<\/.*$/, "", s); gsub(/^[ \t\r]+
 
 function page(   file, site, picture, t, a) {
   site = "https://krishna-fiber.vercel.app"  # vercel-build.sh puts the real address in afterwards
-  picture = "assets/images/share/" id ".jpg"
-  if (system("test -f '" picture "'") != 0) picture = "assets/images/share-krishna-fiber.jpg"
+  picture = "assets/images/previews/" id ".jpg"
+  if (system("test -f '" picture "'") != 0) picture = "assets/images/share-project.jpg"
   t = attr(title); a = attr(about)
   file = out "/" id ".html"
   print "<!DOCTYPE html>" > file
@@ -22,7 +22,7 @@ function page(   file, site, picture, t, a) {
   print "<meta name=\"description\" content=\"" a "\">" > file
   print "<meta name=\"robots\" content=\"noindex\">" > file
   print "<meta property=\"og:type\" content=\"website\">" > file
-  print "<meta property=\"og:site_name\" content=\"Krishna Fiber\">" > file
+  print "<meta property=\"og:site_name\" content=\"Krishna Fiber, a personal project\">" > file
   print "<meta property=\"og:title\" content=\"" t "\">" > file
   print "<meta property=\"og:description\" content=\"" a "\">" > file
   print "<meta property=\"og:url\" content=\"" site "/design/" id ".html\">" > file

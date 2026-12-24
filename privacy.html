@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy | Krishna Fiber</title>
-  <meta name="description" content="How the Krishna Fiber website handles your details: no accounts, nothing kept on a server, and enquiries go through your own WhatsApp.">
+  <meta name="description" content="How this personal project handles your details: no accounts, no forms that send anything, and nothing kept on a server.">
   <link rel="canonical" href="https://krishna-fiber.vercel.app/privacy.html">
   
   <!-- Security Meta Tags -->
@@ -57,39 +57,24 @@
 
   <main class="privacy">
     <h1>Privacy</h1>
-    <p class="lead">This website shows our work and helps you send us an enquiry. It has no accounts or sign-ups, and it keeps none of your details on a server.</p>
+    <p class="lead">This is a personal, non-commercial project by Om Shiv Verma. It has no accounts, no ads and no forms that send anything, and it keeps none of your details on a server.</p>
 
-    <h2>When you contact us</h2>
-    <p>The quote form and the WhatsApp buttons only prepare a message in your own WhatsApp. Nothing is sent until you press send there, and calls go from your own phone.</p>
-    <p>We use what you send us, such as your name, city, number, photos and message, only to answer your enquiry and handle your order. We don't sell it.</p>
-
-    <h2>Saved designs and your theme</h2>
-    <p>The designs you save with the heart, and your choice of light or dark mode, are kept in your own browser. They are never sent to us, and clearing your browser's data removes them.</p>
+    <h2>What stays in your browser</h2>
+    <p>The designs you save with the heart, and your choice of light or dark mode, are kept in your own browser. Clearing your browser's data removes them.</p>
+    <p>What you pick and write under "Imagine Your Own" is only turned into words on the page. It goes nowhere unless you copy it yourself.</p>
 
     <h2>Other services</h2>
-    <p>The site loads its fonts from Google Fonts and, on most devices, a 3D statue from Sketchfab. Messages go through WhatsApp. Each of these has its own privacy policy. Like any website, our host keeps technical logs, such as IP addresses, to run the site and keep it safe.</p>
+    <p>The site loads its fonts from Google Fonts and, on most devices, a 3D statue from Sketchfab. Each of these has its own privacy policy. Like any website, its host keeps technical logs, such as IP addresses, to run the site and keep it safe.</p>
 
     <h2>Visit counts</h2>
-    <p>If we switch on Google Analytics, it uses cookies to count visits and taps on buttons, so we can see which designs people like. It doesn't tell us your name or number.</p>
+    <p>If Google Analytics is switched on, it uses cookies to count visits. It doesn't tell anyone your name or number.</p>
 
-    <h2>Questions</h2>
-    <p>Call or WhatsApp us on <a href="tel:+919838936426">+91 98389 36426</a>.</p>
+    <h2>About the project</h2>
+    <p>The site is about Krishna Fiber, a fibre workshop in Lucknow. It isn't the workshop's own website, and nothing is sold or ordered here.</p>
 
-    <p class="small">Krishna Fiber, Sitapur Road, Lucknow · Updated December 2026</p>
+    <p class="small">Om Shiv Verma · Updated December 2026</p>
     <p><a href="/">Back to the website</a></p>
   </main>
 
-  <!-- The number set in business.js, as on the main page -->
-  <script src="/assets/js/business.js"></script>
-  <script>
-    (function () {
-      var number = String((window.BUSINESS || {}).phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(\d{10})$/, '91$1');
-      if (!/^\d{11,15}$/.test(number)) return;
-      document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
-        a.href = 'tel:+' + number;
-        a.textContent = ('+' + number).replace(/^\+(\d{2})(\d{5})(\d{5})$/, '+$1 $2 $3');
-      });
-    })();
-  </script>
 </body>
 </html>

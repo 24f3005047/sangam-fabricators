@@ -301,7 +301,7 @@ input[type="radio"]:checked + div .radio-dot {
 }
 
 /* ==========================================================
-   FIXED FLOATING ROUND 3D ACTION BUTTONS (CALL & WHATSAPP)
+   FIXED FLOATING ROUND 3D BUTTONS (SHARE & IMAGINE)
    ========================================================== */
 .floating-actions-dock {
   position: fixed;
@@ -328,8 +328,8 @@ input[type="radio"]:checked + div .radio-dot {
   user-select: none;
 }
 
-/* WhatsApp 3D Tactile Styling */
-.float-btn-whatsapp {
+/* Green button: imagine your own */
+.float-btn-idea {
   background: linear-gradient(145deg, #2fe066, #1fa84c);
   color: #ffffff;
   box-shadow:
@@ -341,7 +341,7 @@ input[type="radio"]:checked + div .radio-dot {
 }
 
 @media (hover: hover) {
-  .float-btn-whatsapp:hover {
+  .float-btn-idea:hover {
     transform: translateY(-4px) scale(1.06);
     box-shadow:
       0 12px 24px rgba(37, 211, 102, 0.5),
@@ -351,12 +351,12 @@ input[type="radio"]:checked + div .radio-dot {
   }
 }
 
-.float-btn-whatsapp:active {
+.float-btn-idea:active {
   transform: translateY(2px) scale(0.96);
 }
 
-/* Call 3D Tactile Styling (Electric Azure Blue) */
-.float-btn-call {
+/* Blue button: share the project */
+.float-btn-share {
   background: linear-gradient(145deg, #60a5fa, #1d4ed8);
   color: #ffffff;
   box-shadow:
@@ -368,7 +368,7 @@ input[type="radio"]:checked + div .radio-dot {
 }
 
 @media (hover: hover) {
-  .float-btn-call:hover {
+  .float-btn-share:hover {
     transform: translateY(-4px) scale(1.06);
     box-shadow:
       0 12px 24px rgba(59, 130, 246, 0.55),
@@ -378,7 +378,7 @@ input[type="radio"]:checked + div .radio-dot {
   }
 }
 
-.float-btn-call:active {
+.float-btn-share:active {
   transform: translateY(2px) scale(0.96);
 }
 
@@ -706,7 +706,7 @@ input[type="radio"]:checked + div .radio-dot {
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
 }
 
-.btn-liquid-gold.is-sending {
+.btn-liquid-gold.is-busy {
   opacity: 0.75;
   cursor: progress;
 }
@@ -1128,7 +1128,7 @@ input[type="radio"]:checked + div .radio-dot {
 }
 
 /* ==========================================================
-   PRINT STYLES (For B2B Brochures/PDF Export)
+   PRINT STYLES
    ========================================================== */
 @media print {
   @page { margin: 14mm; }
@@ -1146,10 +1146,10 @@ input[type="radio"]:checked + div .radio-dot {
   }
   .text-accent-gradient { background: none !important; }
 
-  /* Only what helps on paper: the designs, the facts and how to reach us */
+  /* Only what helps on paper: the designs and the facts */
   .skip-link, .main-nav, .header-actions, .hero-museum, .marquee-strip, .size-section, #making, #referenceSlider,
-  #referenceSlider + div, .layers-art, .layer-number, #concierge, .atelier-finale-section, .floating-actions-dock,
-  .scroll-progress-bar, .card-open, .lightbox, .portfolio-card a, [data-order-type], footer .grid, #backToTopBtn {
+  #referenceSlider + div, .layers-art, .layer-number, #ideas, .atelier-finale-section, .floating-actions-dock,
+  .scroll-progress-bar, .card-open, .lightbox, .portfolio-card a, #project a, footer .grid, #backToTopBtn {
     display: none !important;
   }
   .lourve-header { position: static; height: auto; padding-bottom: 12px; border-bottom: 1px solid #999999; }
@@ -1159,7 +1159,7 @@ input[type="radio"]:checked + div .radio-dot {
   h2 { font-size: 20pt !important; break-after: avoid; }
   h3 { break-after: avoid; }
   span.block:has(+ h2) { break-after: avoid; } /* the small line above a heading stays with it */
-  .wholesale-row > div { break-inside: avoid; }
+  .project-row > div { break-inside: avoid; }
 
   #portfolio .grid { grid-template-columns: repeat(3, 1fr) !important; gap: 12px !important; }
   .portfolio-card { display: block !important; break-inside: avoid; border: 1px solid #bbbbbb !important; border-radius: 8px; }

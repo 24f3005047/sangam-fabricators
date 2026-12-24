@@ -92,7 +92,7 @@
 [data-theme='light'] .hero-still { filter: drop-shadow(0 14px 26px rgba(15, 23, 42, 0.35)); }
 [data-theme='light'] .atelier-finale-section { background: radial-gradient(circle at 50% var(--art-center), rgba(37, 99, 235, 0.2) 0%, #f4f6fb 70%); }
 [data-theme='light'] .finale-content::before { background: linear-gradient(to bottom, transparent, rgba(244, 246, 251, 0.92) 100px, rgba(244, 246, 251, 0.97) 220px); }
-/* Line icons in the outlined call button */
+/* Line icon in the outlined closing button */
 [data-theme='light'] .finale-content a:not(.btn-liquid-gold) svg { stroke: currentColor; }
 
 /* ---------- Panels ---------- */

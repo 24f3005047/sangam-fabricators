@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 | Page Not Found - Krishna Fiber</title>
-  <meta name="description" content="The page you are looking for does not exist or has been moved. Explore Krishna Fiber - Lucknow's premier fibre and resin fabrication workshop.">
+  <meta name="description" content="The page you are looking for does not exist or has been moved. Explore Krishna Fiber, a personal project by Om Shiv Verma about fibre statues and gates.">
   <meta name="robots" content="noindex, follow">
   
   <!-- Security Meta Tags -->
@@ -83,34 +83,19 @@
     <span class="font-mono text-[10px] md:text-xs uppercase tracking-[0.4em] text-[#3b82f6] block mb-6">// PAGE NOT FOUND</span>
     
     <p class="text-[#9aa0a6] text-sm md:text-base font-light max-w-md mx-auto mb-10 leading-relaxed">
-      The specific blueprint or design you are looking for does not exist in our workshop archives. It may have been moved or deleted.
+      The page or design you are looking for does not exist here. It may have been moved or deleted.
     </p>
     
     <a href="/" class="inline-flex items-center gap-3 px-8 py-4 border border-white/20 rounded-full text-[10px] md:text-xs font-mono uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300">
       <svg aria-hidden="true" class="icon w-4 h-4" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
-      Return to Workshop
+      Return to the Start
     </a>
-    <nav class="lost-links" aria-label="Other ways to reach us">
+    <nav class="lost-links" aria-label="Other places to go">
       <a href="/#portfolio">See the collection</a>
-      <a href="tel:+919838936426">Call +91 98389 36426</a>
-      <a href="https://wa.me/919838936426?text=Hi%20Krishna%20Fiber,%20I%20would%20like%20to%20ask%20about%20a%20design." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a href="/#project">About this project</a>
+      <a href="/#ideas">Imagine your own</a>
     </nav>
   </div>
 
-  <!-- The number set in business.js, as on the main page -->
-  <script src="/assets/js/business.js"></script>
-  <script>
-    (function () {
-      var number = String((window.BUSINESS || {}).phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(\d{10})$/, '91$1');
-      if (!/^\d{11,15}$/.test(number)) return;
-      document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
-        a.href = 'tel:+' + number;
-        a.textContent = 'Call ' + ('+' + number).replace(/^\+(\d{2})(\d{5})(\d{5})$/, '+$1 $2 $3');
-      });
-      document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function (a) {
-        a.href = a.getAttribute('href').replace(/wa\.me\/\d+/, 'wa.me/' + number);
-      });
-    })();
-  </script>
 </body>
 </html>

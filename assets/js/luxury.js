@@ -6,32 +6,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // where an emulated mousemove would leave cards stuck mid-tilt after a tap.
   const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // A number set in business.js replaces the one in index.html on every call and WhatsApp link
-  const ownNumber = String((window.BUSINESS || {}).phone || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^(\d{10})$/, '91$1');
-  if (/^\d{11,15}$/.test(ownNumber)) {
-    document.querySelectorAll('a[href^="tel:"]').forEach((link) => { link.href = 'tel:+' + ownNumber; });
-    document.querySelectorAll('a[href^="https://wa.me/"]').forEach((link) => {
-      link.href = link.getAttribute('href').replace(/wa\.me\/\d+/, 'wa.me/' + ownNumber);
-    });
-  }
-
-  // Everything else on the page reads the number from the first call link
-  const phone = document.querySelector('a[href^="tel:"]').getAttribute('href').replace(/\D/g, '');
-  document.querySelectorAll('[data-phone-text]').forEach((el) => {
-    el.textContent = phone.replace(/^(\d{2})(\d{5})(\d{5})$/, '+$1 $2 $3');
-  });
-
-  // After a deploy every design also has a small page of its own (vercel-build.sh). Shared, it shows that
-  // design's photo and name in WhatsApp; in an enquiry it shows the workshop exactly which design is meant.
+  // After a deploy every design also has a small page of its own (vercel-build.sh).
+  // Shared, it shows that design's picture and name.
   const designPages = document.documentElement.hasAttribute('data-design-pages');
   const designPage = (id) => (designPages && id ? location.origin + '/design/' + id + '.html' : '');
-  document.querySelectorAll('.portfolio-card').forEach((card) => {
-    const ask = card.querySelector('a[href*="wa.me/"]');
-    const page = designPage(card.dataset.cutout);
-    if (!ask || !page || !ask.getAttribute('href').includes('?text=')) return;
-    const [start, message] = ask.getAttribute('href').split('?text=');
-    ask.href = start + '?text=' + encodeURIComponent(decodeURIComponent(message) + '\n' + page);
-  });
+
+  // Shares a link: the phone's own share menu, or a copied link on a computer
+  const shareLink = async (title, text, url, say) => {
+    if (navigator.share && !hasMouse) {
+      navigator.share({ title, text, url }).catch(() => {}); // closed without sharing
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      say('Link copied');
+    } catch {
+      say('Copy it from the address bar');
+    }
+  };
 
   // ==========================================================
   // COMPARISON SLIDER (mouse, touch and keyboard)
@@ -173,8 +165,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const anySize = numbers.length ? [...portfolioCards].filter(fits) : [];
     showCards((card) => anySize.includes(card));
-    if (anySize.length) return say('Every piece is made to order, so ' + (anySize.length > 1 ? 'any of these' : 'this one') + ' can be built in the height you need.', true);
-    say('No design here matches \u201c' + searchInput.value.trim() + '\u201d. Send us a photo and we can make it.');
+    if (anySize.length) return say((anySize.length > 1 ? 'These are shown at other heights' : 'This one is shown at another height') + ', but fibre can be cast at almost any size.', true);
+    say('No design here matches \u201c' + searchInput.value.trim() + '\u201d. Try a name like Ganesha, or just \u201cgate\u201d.');
   });
   const leaveSearch = () => {
     allWorks.click(); // shows every card again and closes the field
@@ -213,19 +205,19 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================
-  // FILL THE QUOTE FORM FROM A DESIGN (photo viewer, real-size viewer)
+  // START AN IDEA FROM A DESIGN (photo viewer, real-size viewer)
   // ==========================================================
-  const formCategories = {
+  const ideaKinds = {
     religious: 'God Statue',
     events: 'Event Gate',
     custom: 'Custom Sculpture / Portrait'
   };
   let autoDetails = '';
-  document.addEventListener('quote:fill', (e) => {
+  document.addEventListener('idea:fill', (e) => {
     const { category, feet, title, id } = e.detail;
-    const form = document.getElementById('conciergeForm');
-    form.querySelectorAll('input[name="conciergeCategory"]').forEach((input) => {
-      input.checked = input.value === formCategories[category];
+    const form = document.getElementById('ideaForm');
+    form.querySelectorAll('input[name="ideaKind"]').forEach((input) => {
+      input.checked = input.value === ideaKinds[category];
     });
     if (feet) {
       const scale = document.getElementById('scaleSlider');
@@ -233,15 +225,15 @@ document.addEventListener('DOMContentLoaded', () => {
       scale.dispatchEvent(new Event('input', { bubbles: true }));
     }
     // Never overwrite something the visitor typed
-    const details = document.getElementById('projectDetails');
+    const details = document.getElementById('ideaDetails');
     if (!details.value.trim() || details.value === autoDetails) {
       autoDetails = 'Similar to: ' + title + (designPage(id) ? '\n' + designPage(id) : '');
       details.value = autoDetails;
     }
     form.dispatchEvent(new Event('input'));
-    // Start at the first question, already answered. Focusing the name field would hide it behind the phone's keyboard.
+    // Start at the first question, already answered
     form.scrollIntoView();
-    form.querySelector('input[name="conciergeCategory"]:checked').focus({ preventScroll: true });
+    form.querySelector('input[name="ideaKind"]:checked').focus({ preventScroll: true });
   });
 
   // ==========================================================
@@ -261,8 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
         alt: img.alt,
         size: img.nextElementSibling.textContent.trim(),
         title: card.querySelector('h3').textContent.trim(),
-        text: card.querySelector('p').textContent.trim(),
-        enquire: card.querySelector('a[href*="wa.me"]').href
+        text: card.querySelector('p').textContent.trim()
       };
     };
 
@@ -276,7 +267,6 @@ document.addEventListener('DOMContentLoaded', () => {
       part('.lightbox-size').textContent = info.size;
       part('#lightboxTitle').textContent = info.title;
       part('.lightbox-text').textContent = info.text;
-      part('.lightbox-enquire').href = info.enquire;
       // The address can be shared, and the phone's Back button closes the photo instead of leaving the site
       const address = '#design-' + card.dataset.cutout;
       if (location.hash.startsWith('#design-')) history.replaceState(history.state, '', address);
@@ -324,6 +314,10 @@ document.addEventListener('DOMContentLoaded', () => {
       open.innerHTML = '<svg aria-hidden="true" class="icon"><use href="#i-expand"/></svg>';
       open.addEventListener('click', () => openViewer(card));
       card.querySelector('img').parentElement.appendChild(open);
+      card.querySelector('a[href^="#design-"]').addEventListener('click', (e) => {
+        e.preventDefault();
+        openViewer(card);
+      });
     });
 
     let movingOn = false; // closing because another part of the page comes next
@@ -378,8 +372,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const feetOf = (card) => Number((cardInfo(card).size.match(/\d+/) || [0])[0]);
 
-    part('.lightbox-quote').addEventListener('click', () => {
-      closeFor(() => document.dispatchEvent(new CustomEvent('quote:fill', {
+    part('.lightbox-idea').addEventListener('click', () => {
+      closeFor(() => document.dispatchEvent(new CustomEvent('idea:fill', {
         detail: { category: current.dataset.category, feet: feetOf(current), title: cardInfo(current).title, id: current.dataset.cutout }
       })));
     });
@@ -387,28 +381,18 @@ document.addEventListener('DOMContentLoaded', () => {
       closeFor(() => document.dispatchEvent(new CustomEvent('size:show', { detail: { id: current.dataset.cutout, feet: feetOf(current) } })));
     });
 
-    // Share the link to this design: the phone's share sheet, or copy it on a computer
+    // Share the link to this design
     const shareLabel = part('.lightbox-share span');
     let shareTimer = null;
-    part('.lightbox-share').addEventListener('click', async () => {
+    part('.lightbox-share').addEventListener('click', () => {
       const url = designPage(current.dataset.cutout) || location.origin + location.pathname + '#design-' + current.dataset.cutout;
       const title = cardInfo(current).title;
       if (typeof window.gtag === 'function') window.gtag('event', 'design_share', { design: title });
-      const say = (message) => {
+      shareLink(title, title + ', from a personal project by Om Shiv Verma', url, (message) => {
         shareLabel.textContent = message;
         clearTimeout(shareTimer);
         shareTimer = setTimeout(() => { shareLabel.textContent = 'Share'; }, 2500);
-      };
-      if (navigator.share && !hasMouse) {
-        navigator.share({ title, text: title + ' by Krishna Fiber', url }).catch(() => {}); // closed without sharing
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-        say('Link copied');
-      } catch {
-        say('Copy it from the address bar');
-      }
+      });
     });
 
     // Links like /#design-shiva open that design straight away
@@ -424,21 +408,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================
-  // QUOTE FORM -> WHATSAPP MESSAGE
+  // IMAGINE YOUR OWN: THE CHOICES BECOME A FEW WORDS THAT CAN BE COPIED. NOTHING LEAVES THE BROWSER.
   // ==========================================================
-  const conciergeForm = document.getElementById('conciergeForm');
-  if (conciergeForm) {
+  const ideaForm = document.getElementById('ideaForm');
+  if (ideaForm) {
     const scaleSlider = document.getElementById('scaleSlider');
     const scaleDisplay = document.getElementById('scaleDisplay');
-    const nameInput = document.getElementById('clientName');
-    const cityInput = document.getElementById('clientCity');
-    const detailsInput = document.getElementById('projectDetails');
-    const qtyBox = conciergeForm.querySelector('.bulk-qty');
-    const qtyInput = document.getElementById('orderQty');
-    const budgetInput = document.getElementById('budget');
-    const submitBtn = conciergeForm.querySelector('button[type="submit"]');
-    const submitLabel = submitBtn.querySelector('span');
-    const submitText = submitLabel.textContent;
+    const detailsInput = document.getElementById('ideaDetails');
+    const copyBtn = ideaForm.querySelector('button[type="submit"]');
+    const copyLabel = copyBtn.querySelector('span');
+    const copyText = copyLabel.textContent;
     let resetTimer = null;
 
     const scaleText = () =>
@@ -450,103 +429,45 @@ document.addEventListener('DOMContentLoaded', () => {
     scaleSlider.addEventListener('input', updateScale);
     updateScale(); // browsers can restore an old slider value on reload
 
-    // "required" accepts spaces, so reject blank-looking answers as well
-    const requireText = (input, message) => {
-      const check = () => input.setCustomValidity(input.value.trim() ? '' : message);
-      input.addEventListener('input', check);
-      check();
-    };
-    requireText(nameInput, 'Please enter your name.');
-    requireText(cityInput, 'Please enter your city or location.');
-
-    // Links that promise wholesale information open the form with Wholesale selected
-    document.querySelectorAll('[data-order-type="wholesale"]').forEach((link) => {
-      link.addEventListener('click', () => {
-        document.getElementById('orderWholesale').checked = true;
-        conciergeForm.dispatchEvent(new Event('input'));
-      });
-    });
-
     const checkedValue = (name) =>
-      conciergeForm.querySelector('input[name="' + name + '"]:checked').value;
+      ideaForm.querySelector('input[name="' + name + '"]:checked').value;
+    const idea = () =>
+      '✨ MY IDEA\n\n' +
+      '• What: ' + checkedValue('ideaKind') + '\n' +
+      '• Height: ' + scaleText() + '\n' +
+      '• Finish: ' + checkedValue('finish') + '\n' +
+      '• Place: ' + checkedValue('placement') + '\n' +
+      (detailsInput.value.trim() ? '• Details: ' + detailsInput.value.trim() + '\n' : '') +
+      '\nImagined on Krishna Fiber, a personal project by Om Shiv Verma. Just an idea, not an order.';
 
-    // How many pieces is asked only for bulk orders
-    const isBulk = () => checkedValue('orderType').startsWith('Wholesale');
-    const showQty = () => { qtyBox.hidden = !isBulk(); };
-    conciergeForm.addEventListener('input', showQty);
-    conciergeForm.addEventListener('reset', () => setTimeout(showQty));
-    showQty(); // browsers can restore an old choice on reload
-
-    // Optional date, from today on
-    const neededBy = document.getElementById('neededBy');
-    const today = new Date();
-    neededBy.min = new Date(today - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    const dateText = () => {
-      if (!neededBy.value) return 'Not decided yet';
-      const [year, month, day] = neededBy.value.split('-').map(Number);
-      return new Date(year, month - 1, day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-    };
-
-    const message = () =>
-      '*✨ NEW ENQUIRY — KRISHNA FIBER (LUCKNOW)*\n\n' +
-      '• *Client Name:* ' + nameInput.value.trim() + '\n' +
-      '• *City:* ' + cityInput.value.trim() + '\n' +
-      '• *Category:* ' + checkedValue('conciergeCategory') + '\n' +
-      '• *Approx Scale:* ' + scaleText() + '\n' +
-      '• *Finish:* ' + checkedValue('finish') + '\n' +
-      '• *Placement:* ' + checkedValue('placement') + '\n' +
-      '• *Order Volume:* ' + checkedValue('orderType') + '\n' +
-      (isBulk() && qtyInput.value.trim() ? '• *Quantity:* ' + qtyInput.value.trim() + '\n' : '') +
-      '• *Needed By:* ' + dateText() + '\n' +
-      (budgetInput.value.trim() ? '• *Budget:* ' + budgetInput.value.trim() + '\n' : '') +
-      '• *Requirement Details:* ' + (detailsInput.value.trim() || 'Custom reference discussion') + '\n\n' +
-      '_Please send me a quote. I can share a reference photo or sketch here._';
-
-    // The same message, shown in the form as it is filled in (without WhatsApp's * and _ marks)
-    const bubble = conciergeForm.querySelector('.msg-bubble');
-    const updateBubble = () => {
-      bubble.textContent = message().replace(/\*([^*\n]+)\*/g, '$1').replace(/^_(.+)_$/m, '$1');
-    };
-    conciergeForm.addEventListener('input', updateBubble);
-    conciergeForm.addEventListener('reset', () => setTimeout(updateBubble));
+    // Written out as the choices are made
+    const bubble = ideaForm.querySelector('.idea-bubble');
+    const updateBubble = () => { bubble.textContent = idea(); };
+    ideaForm.addEventListener('input', updateBubble);
+    ideaForm.addEventListener('reset', () => setTimeout(updateBubble));
     updateBubble();
 
-    // The browser validates first, so this only runs when every field is valid
-    conciergeForm.addEventListener('submit', (e) => {
+    ideaForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (submitBtn.classList.contains('is-sending')) return;
-      if (typeof window.gtag === 'function') window.gtag('event', 'quote_form_sent', { category: checkedValue('conciergeCategory'), size: scaleText() });
+      if (copyBtn.classList.contains('is-busy')) return;
+      const copied = navigator.clipboard
+        ? navigator.clipboard.writeText(idea()).then(() => true, () => false)
+        : Promise.resolve(false);
 
-      const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message());
-
-      // The button becomes a progress bar, then a confirmation, then itself again.
-      // WhatsApp opens at once (below); the animation never delays it.
-      submitBtn.classList.add('is-sending');
-      submitLabel.textContent = 'Opening WhatsApp...';
+      // The button becomes a progress bar, then a confirmation, then itself again
+      copyBtn.classList.add('is-busy');
+      copyLabel.textContent = 'Copying...';
       clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => {
-        submitBtn.classList.add('is-done');
-        submitLabel.textContent = 'WhatsApp opened. Press send there';
+      resetTimer = setTimeout(async () => {
+        const done = await copied;
+        copyBtn.classList.toggle('is-busy', done);
+        copyBtn.classList.toggle('is-done', done);
+        copyLabel.textContent = done ? 'Copied. Paste it anywhere' : 'Select the words above and copy them';
         resetTimer = setTimeout(() => {
-          submitBtn.classList.remove('is-sending', 'is-done');
-          submitLabel.textContent = submitText;
+          copyBtn.classList.remove('is-busy', 'is-done');
+          copyLabel.textContent = copyText;
         }, 3000);
       }, 1300);
-
-      // Open straight away: browsers block pop-ups that are opened after a delay.
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (isMobile) {
-        window.location.href = waUrl;
-        return;
-      }
-      // Don't pass "noopener" here: it makes window.open return null even on success,
-      // so a blocked pop-up can't be told apart from an opened one.
-      const newWin = window.open(waUrl, '_blank');
-      if (newWin) {
-        newWin.opener = null;
-      } else {
-        window.location.href = waUrl;
-      }
     });
   }
 
@@ -582,12 +503,12 @@ document.addEventListener('DOMContentLoaded', () => {
     portfolio: '#portfolio',
     size: '#portfolio',
     'reference-lab': '#reference-lab',
-    material: '#reference-lab',
-    wholesale: '#wholesale',
-    visit: '#visit',
+    material: '#material',
+    project: '#project',
+    workshop: '#project',
     faq: '#faq',
-    concierge: '#concierge',
-    atelierFinale: '#concierge'
+    ideas: '#ideas',
+    atelierFinale: '#ideas'
   };
   const navObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -969,18 +890,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================
-  // VISIT COUNTING: once Google Analytics is switched on (index.html), taps on WhatsApp and
-  // call buttons are counted too, with the design they were about
+  // ROUND SHARE BUTTON
   // ==========================================================
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[href*="wa.me/"], a[href^="tel:"]');
-    if (!link || typeof window.gtag !== 'function') return;
-    const card = link.closest('.portfolio-card');
-    const viewer = link.closest('#lightbox');
-    const area = link.closest('section[id], dialog[id], footer, .saved-menu, .floating-actions-dock');
-    window.gtag('event', link.href.startsWith('tel:') ? 'call_tap' : 'whatsapp_tap', {
-      design: card ? card.querySelector('h3').textContent.trim() : viewer ? viewer.querySelector('h2').textContent.trim() : '',
-      place: !area ? '' : area.matches('.floating-actions-dock') ? 'floating buttons' : area.matches('footer') ? 'footer' : area.id
+  const shareSite = document.getElementById('shareSite');
+  if (shareSite) {
+    const label = shareSite.querySelector('.float-tooltip');
+    const labelText = label.textContent;
+    let labelTimer = null;
+    shareSite.addEventListener('click', () => {
+      shareLink('Krishna Fiber', 'Krishna Fiber, a personal project by Om Shiv Verma', location.origin + location.pathname, (message) => {
+        label.textContent = message;
+        clearTimeout(labelTimer);
+        labelTimer = setTimeout(() => { label.textContent = labelText; }, 2500);
+      });
     });
-  });
+  }
 });
