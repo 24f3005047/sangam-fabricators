@@ -20,6 +20,7 @@ function page(   file, site, picture, t, a) {
   print "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" > file
   print "<title>" title " | Krishna Fiber</title>" > file
   print "<meta name=\"description\" content=\"" a "\">" > file
+  print "<meta name=\"author\" content=\"Om Shiv Verma\">" > file
   print "<meta name=\"robots\" content=\"noindex\">" > file
   print "<meta property=\"og:type\" content=\"website\">" > file
   print "<meta property=\"og:site_name\" content=\"Krishna Fiber, a personal project\">" > file
