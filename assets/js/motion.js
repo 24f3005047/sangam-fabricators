@@ -11,7 +11,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const { animate, createTimeline, createDrawable, createMotionPath, createLayout, onScroll, scrambleText, splitText, stagger } = lib;
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
-  const fontsReady = Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 900))]);
+  // Asked for with the next frame: asking right now would make the browser lay out the whole page twice
+  const fontsReady = new Promise((done) => requestAnimationFrame(() => {
+    document.fonts.ready.then(done);
+    setTimeout(done, 900);
+  }));
 
   // ==========================================================
   // TITLES IN LETTERS
@@ -208,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fetch('assets/images/making-lines.svg')
       .then((response) => (response.ok ? response.text() : Promise.reject()))
       .then(drawStatue)
-      .catch(() => {}); // the plain drawing in showcase.css stays
+      .catch(() => making.classList.add('has-sketch')); // the plain drawing in showcase.css instead
   }, { rootMargin: '1200px 0px' }).observe(making);
 
   // The measurements count up, and rings of light spread out when the piece is finished
@@ -284,15 +288,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // COLLECTION: CARDS GLIDE TO THEIR NEW PLACES (called from luxury.js)
   // ==========================================================
   const grid = $('.portfolio-card').parentElement;
-  const cards = createLayout(grid, {
-    children: '.portfolio-card',
-    duration: 650,
-    ease: 'out(4)',
-    enterFrom: { opacity: 0, transform: 'translateY(30px) scale(.94)' },
-    leaveTo: { opacity: 0, transform: 'scale(.94)', duration: 260 }
-  });
+  let cards = null; // measured at the first filter or search, not while the page loads
   let gliding = null;
   window.glideCards = (change) => {
+    cards = cards || createLayout(grid, {
+      children: '.portfolio-card',
+      duration: 650,
+      ease: 'out(4)',
+      enterFrom: { opacity: 0, transform: 'translateY(30px) scale(.94)' },
+      leaveTo: { opacity: 0, transform: 'scale(.94)', duration: 260 }
+    });
     if (gliding) gliding.complete(); // a quick second click starts from settled cards
     const all = $$('.portfolio-card', grid);
     all.forEach((card) => card.classList.add('revealed')); // no waiting for the first fade

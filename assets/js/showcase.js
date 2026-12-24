@@ -181,7 +181,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     draw();
   }).observe(stage);
-  document.fonts.ready.then(draw);
 
   // The words are there from the start, so nothing below moves later. The first design itself is
   // loaded, and grows to its size, when the section comes into view.
@@ -191,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
     if (!design) choose(designs[0].id);
+    document.fonts.ready.then(draw); // the numbers on the guide lines use the page's font
   }, { rootMargin: '0px 0px -25% 0px' }).observe(stage);
 
   // "See real size" in the photo viewer
@@ -211,6 +211,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const making = $('#making');
   const steps = $$('.making-step', making);
   const roomy = window.matchMedia('(min-height: 560px)');
+  // The picture of the drawing is fetched only when the section is near, and only if the pen in motion.js won't draw it
+  let near = false;
+  const plainSketch = () => {
+    if (near && (calm || !window.anime || !roomy.matches)) making.classList.add('has-sketch');
+  };
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    near = true;
+    plainSketch();
+  }, { rootMargin: '1200px 0px' }).observe(making);
+  roomy.addEventListener('change', plainSketch);
   if (!calm) {
     let queued = false;
     let current = -1;
@@ -323,7 +335,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { rootMargin: area.map((edge) => `${-edge}px`).join(' ') });
     controls.forEach((el) => dockWatch.observe(el));
   };
-  watchDock();
+  // Measured once the first screen is there, so loading isn't held up
+  if (window.requestIdleCallback) requestIdleCallback(watchDock, { timeout: 1500 });
+  else setTimeout(watchDock, 400);
   let dockResize = null;
   window.addEventListener('resize', () => {
     clearTimeout(dockResize);

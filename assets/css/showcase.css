@@ -85,7 +85,8 @@
   mask: radial-gradient(closest-side, #000 35%, transparent);
 }
 .making-sketch { inset: 0; opacity: calc(1 - var(--cast) * 0.9); filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.9)); }
-.making-sketch::before {
+/* The picture of the drawing is fetched only when it is needed (showcase.js adds has-sketch), or without JS */
+:root:not(.js) .making-sketch::before, .has-sketch .making-sketch::before {
   content: '';
   position: absolute;
   inset: 0;

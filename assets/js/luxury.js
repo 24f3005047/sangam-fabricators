@@ -122,11 +122,17 @@ document.addEventListener('DOMContentLoaded', () => {
     events: 'gate arch portal entrance entry dwar darwaza wedding shaadi shadi marriage party event function',
     custom: 'sculpture statue idol murti custom'
   };
-  const cardWords = new Map([...portfolioCards].map((card) => [card, toWords([
-    ...[...card.querySelectorAll('h3, h3 + p, span:first-child')].map((el) => el.textContent),
-    card.querySelector('img').nextElementSibling.textContent, card.dataset.keywords, kindWords[card.dataset.category],
-    'fiber fibre \u092b\u093e\u0907\u092c\u0930' // every design is made of it
-  ].join(' '))]));
+  const cardWords = new Map(); // filled at the first search
+  const wordsOf = (card) => {
+    if (!cardWords.has(card)) {
+      cardWords.set(card, toWords([
+        ...[...card.querySelectorAll('h3, h3 + p, span:first-child')].map((el) => el.textContent),
+        card.querySelector('img').nextElementSibling.textContent, card.dataset.keywords, kindWords[card.dataset.category],
+        'fiber fibre \u092b\u093e\u0907\u092c\u0930' // every design is made of it
+      ].join(' ')));
+    }
+    return cardWords.get(card);
+  };
 
   const setSearch = (open) => {
     search.classList.toggle('is-open', open);
@@ -155,8 +161,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const numbers = typed.filter((word) => /^\p{N}+$/u.test(word));
     let words = typed.filter((word) => !skipWords.has(word) && !numbers.includes(word) && !sizeWords.has(word)).map(stem);
     if (!words.length && !numbers.length) words = typed.map(stem); // only a word like "shri" so far
-    const fits = (card) => words.every((word) => cardWords.get(card).some((own) => own.startsWith(word)));
-    const rightSize = (card) => numbers.every((number) => cardWords.get(card).includes(number));
+    const fits = (card) => words.every((word) => wordsOf(card).some((own) => own.startsWith(word)));
+    const rightSize = (card) => numbers.every((number) => wordsOf(card).includes(number));
 
     const exact = [...portfolioCards].filter((card) => fits(card) && rightSize(card));
     if (exact.length) {
@@ -490,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
-    draw();
+    queue(); // not at once: measuring the whole page would hold up the first screen
   }
 
   // ==========================================================
@@ -573,7 +579,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const glows = [makeGlow('59, 130, 246'), makeGlow('255, 255, 255')];
 
-    const count = window.innerWidth < 768 ? 28 : 50;
+    const count = window.matchMedia('(max-width: 767px)').matches ? 28 : 50;
     const particles = Array.from({ length: count }, () => ({
       x: Math.random(), // position as a fraction of the section, so resizing is safe
       y: Math.random(),

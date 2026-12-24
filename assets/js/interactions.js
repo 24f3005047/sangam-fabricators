@@ -102,10 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
     pill.style.height = active.offsetHeight + 'px';
     pill.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
   };
-  placePill();
   requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.add('is-ready')));
   $$('.filter-btn', bar).forEach((button) => button.addEventListener('click', placePill));
-  const barSize = new ResizeObserver(placePill); // fonts arriving, rotating the phone
+  const barSize = new ResizeObserver(placePill); // before the first paint, when fonts arrive, when the phone is turned
   barSize.observe(bar);
   $$('.filter-btn', bar).forEach((button) => barSize.observe(button));
 

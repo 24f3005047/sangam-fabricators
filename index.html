@@ -47,6 +47,7 @@
 
   <!-- Saved theme, set before anything is drawn. Dark is the default. -->
   <script>
+    document.documentElement.classList.add('js');
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
     // The opening animation starts hidden. On a slow connection it is left out, so the names show
     // with the first paint, and if motion.js doesn't take over in time everything shows anyway.
